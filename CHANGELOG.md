@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/shanehull/shanehull.com/compare/v1.5.0...v1.5.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* describe the msindex equity series as nonfinancial corporate equity ([#229](https://github.com/shanehull/shanehull.com/issues/229)) ([5469dc9](https://github.com/shanehull/shanehull.com/commit/5469dc906828730e06281bc5d82888e2ba4e0045))
+
 ## [1.5.0](https://github.com/shanehull/shanehull.com/compare/v1.4.3...v1.5.0) (2026-11-26)
 
 
