@@ -1,6 +1,6 @@
 ---
 title: "Misesian Stationarity Index"
-description: "Visualize the Misesian Stationarity Index based on stock market equity and net worth data from the Federal Reserve."
+description: "Visualize the Misesian Stationarity Index based on nonfinancial corporate equity and net worth data from the Federal Reserve."
 layout: "msindex"
 tool_type: "chart"
 math: true
