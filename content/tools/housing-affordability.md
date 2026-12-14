@@ -3,13 +3,26 @@ title: "Housing Affordability"
 description: "Australian house prices in years of income and years of net rent, measured against a local threshold, from 1870 to the present."
 layout: "housing-affordability"
 tool_type: "chart"
+math: true
 ---
 
 The chart shows the mean Australian dwelling price in years of income and in years of net rent, from 1870 to the present.
 
-**Years of income** divides the mean dwelling price by nominal gross domestic product per adult, so the reading is the number of years of average income the dwelling is worth. **Years of net rent** divides the price by the net rent the dwelling earns, so the reading is the number of years of rent the dwelling is worth. Both are ratios in natural units. There is no index and no base year.
+$$
+\text{Price to income}_t = \frac{P_t}{Y_t / A_t}
+\qquad
+\text{Price to rent}_t = \frac{100}{y_t}
+$$
 
-The dashed line is a local threshold: a Huber moving average plus one standard deviation over a centred 30-year window. A year above the threshold is marked amber. A year that clears the threshold once, with no breach within two years either side, is not marked; the paper's clean-up rule drops these isolated signals from the episode count. Because the threshold moves with the ratio, it measures how far the ratio has moved above its own recent range, not whether housing is expensive in absolute terms.
+\(P_t\) is the mean dwelling price, \(Y_t\) is nominal gross domestic product, \(A_t\) is the adult population, and \(y_t\) is the net rental yield in per cent. Both readings are in years, with no index and no base year.
+
+The dashed line is a local threshold:
+
+$$
+T_t = \operatorname{Huber}\left(X_{t-15},\ldots,X_{t+14}\right) + \operatorname{SD}\left(X_{t-15},\ldots,X_{t+14}\right)
+$$
+
+\(X_t\) is the ratio and \(T_t\) is its threshold over a centred thirty-year window. A year above the threshold is marked amber. A year that clears the threshold once, with no breach within two years either side, is not marked; the paper's clean-up rule drops these isolated signals from the episode count. Because the threshold moves with the ratio, it measures how far the ratio has moved above its own recent range, not whether housing is expensive in absolute terms.
 
 The rent measure uses a net yield, benchmarked to observed net yields and extended with rent and price indices. It sits below the gross yields quoted in listings. The net rent series starts in 1901. Rent is flagged across 1959 to 1962, where the consumer price index rent series changed basis and the net yield jumps. Stress is not assessed in that window.
 
