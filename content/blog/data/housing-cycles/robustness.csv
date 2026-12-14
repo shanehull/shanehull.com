@@ -1,0 +1,5 @@
+window_years,stress_years,episodes,mean_episode_years,stress_cycles
+20,16,10,1.6,9
+30,13,6,2.2,7
+40,12,5,2.4,5
+50,15,7,2.1,7

@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="404" viewBox="0 0 900 404" role="img" aria-labelledby="title desc">
+  <title id="title">Australian real house prices and housing cycles, 1870 to 2026</title>
+  <desc id="desc">Mean residential dwelling price in 2025 dollars, logarithmic scale. Markers date peaks and troughs with the Harding-Pagan rule. The shaded band is the price control of 1942 to 1952, when the published price was set by regulation rather than by the market.</desc>
+  <style>text { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .bg { fill: #f5f2ed; }
+    .heading { fill: #3a3432; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .subhead { fill: #6b7280; font-size: 13px; }
+    .panel-title { fill: #3a3432; font-size: 15px; font-weight: 600; }
+    .latest { fill: #3a3432; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .plot { fill: none; stroke: rgba(75, 85, 99, 0.18); }
+    .grid { stroke: rgba(75, 85, 99, 0.15); stroke-width: 1; }
+    .tick { fill: #6b7280; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .tick-mark { stroke: rgba(75, 85, 99, 0.35); stroke-width: 1; }
+    .line { fill: none; stroke: #3b82f6; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .line.accent { stroke: #b86e3b; }
+    .threshold { fill: none; stroke: #6b7280; stroke-width: 1.5; stroke-dasharray: 4 4; }
+    .shade { fill: rgba(120, 113, 108, 0.14); }
+    .shade-label { fill: #6b7280; font-size: 11px; }
+    .marker { fill: #f5f2ed; stroke-width: 1.6; }
+    .marker.peak { stroke: #b86e3b; }
+    .marker.trough { stroke: #3b82f6; }
+    .quartile { stroke-width: 1; stroke-dasharray: 5 5; }
+    .quartile.q1 { stroke: #c86464; }
+    .quartile.q3 { stroke: #64a864; }
+    .quartile-label { font-size: 12px; }
+    .quartile-label.q1 { fill: #c86464; }
+    .quartile-label.q3 { fill: #64a864; }
+    .row-label { fill: #3a3432; font-size: 14px; font-weight: 600; }
+    .row-detail { fill: #6b7280; font-size: 12px; }
+    .stem { stroke: #9aa6b8; stroke-width: 2; }
+    .stem.accent { stroke: #b86e3b; }
+    .dot { fill: #3b82f6; }
+    .dot.accent { fill: #b86e3b; }
+    .fall { fill: #3a3432; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .foot { fill: #6b7280; font-size: 12px; }
+
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #1a1b1e; }
+      .heading, .panel-title, .latest, .row-label, .fall { fill: #e5dfd7; }
+      .subhead, .tick, .row-detail, .foot { fill: #9ca3af; }
+      .tick-mark { stroke: rgba(209, 213, 219, 0.35); }
+      .plot { stroke: rgba(209, 213, 219, 0.2); }
+      .grid { stroke: rgba(209, 213, 219, 0.15); }
+      .quartile.q1 { stroke: #f87171; }
+      .quartile.q3 { stroke: #4ade80; }
+      .quartile-label.q1 { fill: #f87171; }
+      .quartile-label.q3 { fill: #4ade80; }
+      .stem { stroke: #6b7280; }
+      .stem.accent { stroke: #cc8850; }
+      .dot.accent { fill: #cc8850; }
+      .line.accent { stroke: #cc8850; }
+      .threshold { stroke: #9ca3af; }
+      .marker { fill: #1a1b1e; }
+      .shade { fill: rgba(156, 163, 175, 0.14); }
+      .shade-label { fill: #9ca3af; }
+    }</style>
+
+  <rect width="900" height="404" class="bg"/>
+  <text x="78" y="38" class="heading">Australian real house prices and housing cycles, 1870 to 2026</text>
+  <text x="78" y="62" class="subhead">Mean residential dwelling price in 2025 dollars, logarithmic scale. Markers date peaks and troughs with the Harding-Pagan rule. The shaded band is the price control of 1942 to 1952, when the published price was set by regulation rather than by the market.</text>
+<g>
+    <text x="78" y="88" class="panel-title">Real house price, 2025 dollars</text>
+    <text x="768" y="88" class="latest" text-anchor="end">1,049,255</text>
+
+    <rect x="78" y="118" width="690" height="186" class="plot"/>
+    <rect x="396.5" y="118" width="44.2" height="186" class="shade"/>
+    <text x="400.5" y="131" class="shade-label">price control</text>
+    <line x1="78" y1="304.0" x2="768" y2="304.0" class="grid"/>
+    <text x="68" y="308.0" class="tick" text-anchor="end">49,888</text>
+    <line x1="78" y1="211.0" x2="768" y2="211.0" class="grid"/>
+    <text x="68" y="215.0" class="tick" text-anchor="end">256,116</text>
+    <line x1="78" y1="118.0" x2="768" y2="118.0" class="grid"/>
+    <text x="68" y="122.0" class="tick" text-anchor="end">1,314,838</text>
+    <line x1="78.0" y1="304" x2="78.0" y2="309" class="tick-mark"/>
+    <line x1="100.1" y1="304" x2="100.1" y2="309" class="tick-mark"/>
+    <line x1="122.2" y1="304" x2="122.2" y2="309" class="tick-mark"/>
+    <line x1="144.4" y1="304" x2="144.4" y2="309" class="tick-mark"/>
+    <line x1="166.5" y1="304" x2="166.5" y2="309" class="tick-mark"/>
+    <line x1="188.6" y1="304" x2="188.6" y2="309" class="tick-mark"/>
+    <line x1="210.7" y1="304" x2="210.7" y2="309" class="tick-mark"/>
+    <line x1="232.8" y1="304" x2="232.8" y2="309" class="tick-mark"/>
+    <line x1="254.9" y1="304" x2="254.9" y2="309" class="tick-mark"/>
+    <line x1="277.0" y1="304" x2="277.0" y2="309" class="tick-mark"/>
+    <line x1="299.1" y1="304" x2="299.1" y2="309" class="tick-mark"/>
+    <line x1="321.3" y1="304" x2="321.3" y2="309" class="tick-mark"/>
+    <line x1="343.4" y1="304" x2="343.4" y2="309" class="tick-mark"/>
+    <line x1="365.5" y1="304" x2="365.5" y2="309" class="tick-mark"/>
+    <line x1="387.6" y1="304" x2="387.6" y2="309" class="tick-mark"/>
+    <line x1="409.7" y1="304" x2="409.7" y2="309" class="tick-mark"/>
+    <line x1="431.8" y1="304" x2="431.8" y2="309" class="tick-mark"/>
+    <line x1="454.0" y1="304" x2="454.0" y2="309" class="tick-mark"/>
+    <line x1="476.1" y1="304" x2="476.1" y2="309" class="tick-mark"/>
+    <line x1="498.2" y1="304" x2="498.2" y2="309" class="tick-mark"/>
+    <line x1="520.3" y1="304" x2="520.3" y2="309" class="tick-mark"/>
+    <line x1="542.4" y1="304" x2="542.4" y2="309" class="tick-mark"/>
+    <line x1="564.5" y1="304" x2="564.5" y2="309" class="tick-mark"/>
+    <line x1="586.7" y1="304" x2="586.7" y2="309" class="tick-mark"/>
+    <line x1="608.8" y1="304" x2="608.8" y2="309" class="tick-mark"/>
+    <line x1="630.9" y1="304" x2="630.9" y2="309" class="tick-mark"/>
+    <line x1="653.0" y1="304" x2="653.0" y2="309" class="tick-mark"/>
+    <line x1="675.1" y1="304" x2="675.1" y2="309" class="tick-mark"/>
+    <line x1="697.2" y1="304" x2="697.2" y2="309" class="tick-mark"/>
+    <line x1="719.3" y1="304" x2="719.3" y2="309" class="tick-mark"/>
+    <line x1="741.5" y1="304" x2="741.5" y2="309" class="tick-mark"/>
+    <line x1="763.6" y1="304" x2="763.6" y2="309" class="tick-mark"/>
+    <line x1="768.0" y1="304" x2="768.0" y2="309" class="tick-mark"/>
+    <text x="78.0" y="320" class="tick" text-anchor="end" transform="rotate(-45 78.0 320)">1870</text>
+    <text x="100.1" y="320" class="tick" text-anchor="end" transform="rotate(-45 100.1 320)">1875</text>
+    <text x="122.2" y="320" class="tick" text-anchor="end" transform="rotate(-45 122.2 320)">1880</text>
+    <text x="144.4" y="320" class="tick" text-anchor="end" transform="rotate(-45 144.4 320)">1885</text>
+    <text x="166.5" y="320" class="tick" text-anchor="end" transform="rotate(-45 166.5 320)">1890</text>
+    <text x="188.6" y="320" class="tick" text-anchor="end" transform="rotate(-45 188.6 320)">1895</text>
+    <text x="210.7" y="320" class="tick" text-anchor="end" transform="rotate(-45 210.7 320)">1900</text>
+    <text x="232.8" y="320" class="tick" text-anchor="end" transform="rotate(-45 232.8 320)">1905</text>
+    <text x="254.9" y="320" class="tick" text-anchor="end" transform="rotate(-45 254.9 320)">1910</text>
+    <text x="277.0" y="320" class="tick" text-anchor="end" transform="rotate(-45 277.0 320)">1915</text>
+    <text x="299.1" y="320" class="tick" text-anchor="end" transform="rotate(-45 299.1 320)">1920</text>
+    <text x="321.3" y="320" class="tick" text-anchor="end" transform="rotate(-45 321.3 320)">1925</text>
+    <text x="343.4" y="320" class="tick" text-anchor="end" transform="rotate(-45 343.4 320)">1930</text>
+    <text x="365.5" y="320" class="tick" text-anchor="end" transform="rotate(-45 365.5 320)">1935</text>
+    <text x="387.6" y="320" class="tick" text-anchor="end" transform="rotate(-45 387.6 320)">1940</text>
+    <text x="409.7" y="320" class="tick" text-anchor="end" transform="rotate(-45 409.7 320)">1945</text>
+    <text x="431.8" y="320" class="tick" text-anchor="end" transform="rotate(-45 431.8 320)">1950</text>
+    <text x="454.0" y="320" class="tick" text-anchor="end" transform="rotate(-45 454.0 320)">1955</text>
+    <text x="476.1" y="320" class="tick" text-anchor="end" transform="rotate(-45 476.1 320)">1960</text>
+    <text x="498.2" y="320" class="tick" text-anchor="end" transform="rotate(-45 498.2 320)">1965</text>
+    <text x="520.3" y="320" class="tick" text-anchor="end" transform="rotate(-45 520.3 320)">1970</text>
+    <text x="542.4" y="320" class="tick" text-anchor="end" transform="rotate(-45 542.4 320)">1975</text>
+    <text x="564.5" y="320" class="tick" text-anchor="end" transform="rotate(-45 564.5 320)">1980</text>
+    <text x="586.7" y="320" class="tick" text-anchor="end" transform="rotate(-45 586.7 320)">1985</text>
+    <text x="608.8" y="320" class="tick" text-anchor="end" transform="rotate(-45 608.8 320)">1990</text>
+    <text x="630.9" y="320" class="tick" text-anchor="end" transform="rotate(-45 630.9 320)">1995</text>
+    <text x="653.0" y="320" class="tick" text-anchor="end" transform="rotate(-45 653.0 320)">2000</text>
+    <text x="675.1" y="320" class="tick" text-anchor="end" transform="rotate(-45 675.1 320)">2005</text>
+    <text x="697.2" y="320" class="tick" text-anchor="end" transform="rotate(-45 697.2 320)">2010</text>
+    <text x="719.3" y="320" class="tick" text-anchor="end" transform="rotate(-45 719.3 320)">2015</text>
+    <text x="741.5" y="320" class="tick" text-anchor="end" transform="rotate(-45 741.5 320)">2020</text>
+    <text x="768.0" y="320" class="tick" text-anchor="end" transform="rotate(-45 768.0 320)">2026</text>
+    <path d="M78.0,289.4 L82.4,291.2 L86.8,286.7 L91.3,288.4 L95.7,280.5 L100.1,282.3 L104.5,287.8 L109.0,289.5 L113.4,281.8 L117.8,278.6 L122.2,279.8 L126.7,278.9 L131.1,277.4 L135.5,281.0 L139.9,278.9 L144.4,276.1 L148.8,272.8 L153.2,267.5 L157.6,259.9 L162.0,254.1 L166.5,262.1 L170.9,261.8 L175.3,272.3 L179.7,282.2 L184.2,286.8 L188.6,290.3 L193.0,282.8 L197.4,275.4 L201.8,277.0 L206.3,281.9 L210.7,275.8 L215.1,271.6 L219.5,276.8 L223.9,279.1 L228.4,278.7 L232.8,279.5 L237.2,277.3 L241.6,273.0 L246.1,272.1 L250.5,272.3 L254.9,272.5 L259.3,272.9 L263.8,274.0 L268.2,269.4 L272.6,271.3 L277.0,275.8 L281.4,275.1 L285.9,276.8 L290.3,276.6 L294.7,276.3 L299.1,270.3 L303.6,262.1 L308.0,259.7 L312.4,259.1 L316.8,259.6 L321.3,260.2 L325.7,259.5 L330.1,260.3 L334.5,258.6 L339.0,257.2 L343.4,263.7 L347.8,269.8 L352.2,270.0 L356.6,272.2 L361.1,269.2 L365.5,265.2 L369.9,265.1 L374.3,264.3 L378.8,264.4 L383.2,264.6 L387.6,266.4 L392.0,265.0 L396.5,263.7 L400.9,261.3 L405.3,261.8 L409.7,263.1 L414.1,264.4 L418.6,268.6 L423.0,273.2 L427.4,277.9 L431.8,234.9 L436.3,236.4 L440.7,246.2 L445.1,249.3 L449.5,248.0 L454.0,247.6 L458.4,245.3 L462.8,240.8 L467.2,240.0 L471.6,239.4 L476.1,234.0 L480.5,241.1 L484.9,234.8 L489.3,228.5 L493.8,227.5 L498.2,227.3 L502.6,227.0 L507.0,226.7 L511.5,224.2 L515.9,221.3 L520.3,217.8 L524.7,214.3 L529.1,212.0 L533.6,206.6 L538.0,203.8 L542.4,205.3 L546.8,205.6 L551.3,207.2 L555.7,208.5 L560.1,209.7 L564.5,205.8 L569.0,203.1 L573.4,206.0 L577.8,208.5 L582.2,203.9 L586.7,202.5 L591.1,203.5 L595.5,205.3 L599.9,197.8 L604.3,189.4 L608.8,192.5 L613.2,193.9 L617.6,193.1 L622.0,192.5 L626.5,191.6 L630.9,193.2 L635.3,193.9 L639.7,192.3 L644.2,187.4 L648.6,184.6 L653.0,181.7 L657.4,179.6 L661.8,170.8 L666.3,162.8 L670.7,160.5 L675.1,161.2 L679.5,158.9 L684.0,154.1 L688.4,154.1 L692.8,153.2 L697.2,148.3 L701.6,151.7 L706.1,153.1 L710.5,150.8 L714.9,147.3 L719.3,143.2 L723.8,140.9 L728.2,137.4 L732.6,139.4 L737.0,142.6 L741.5,140.1 L745.9,132.6 L750.3,132.6 L754.7,134.9 L759.1,133.0 L763.6,131.0 L768.0,130.8 " class="line"/>
+    <circle cx="95.7" cy="280.5" r="3.2" class="marker peak"/>
+    <circle cx="131.1" cy="277.4" r="3.2" class="marker peak"/>
+    <circle cx="162.0" cy="254.1" r="3.2" class="marker peak"/>
+    <circle cx="197.4" cy="275.4" r="3.2" class="marker peak"/>
+    <circle cx="215.1" cy="271.6" r="3.2" class="marker peak"/>
+    <circle cx="246.1" cy="272.1" r="3.2" class="marker peak"/>
+    <circle cx="268.2" cy="269.4" r="3.2" class="marker peak"/>
+    <circle cx="312.4" cy="259.1" r="3.2" class="marker peak"/>
+    <circle cx="339.0" cy="257.2" r="3.2" class="marker peak"/>
+    <circle cx="374.3" cy="264.3" r="3.2" class="marker peak"/>
+    <circle cx="476.1" cy="234.0" r="3.2" class="marker peak"/>
+    <circle cx="538.0" cy="203.8" r="3.2" class="marker peak"/>
+    <circle cx="569.0" cy="203.1" r="3.2" class="marker peak"/>
+    <circle cx="586.7" cy="202.5" r="3.2" class="marker peak"/>
+    <circle cx="604.3" cy="189.4" r="3.2" class="marker peak"/>
+    <circle cx="626.5" cy="191.6" r="3.2" class="marker peak"/>
+    <circle cx="697.2" cy="148.3" r="3.2" class="marker peak"/>
+    <circle cx="728.2" cy="137.4" r="3.2" class="marker peak"/>
+    <circle cx="750.3" cy="132.6" r="3.2" class="marker peak"/>
+    <circle cx="109.0" cy="289.5" r="3.2" class="marker trough"/>
+    <circle cx="135.5" cy="281.0" r="3.2" class="marker trough"/>
+    <circle cx="188.6" cy="290.3" r="3.2" class="marker trough"/>
+    <circle cx="206.3" cy="281.9" r="3.2" class="marker trough"/>
+    <circle cx="232.8" cy="279.5" r="3.2" class="marker trough"/>
+    <circle cx="263.8" cy="274.0" r="3.2" class="marker trough"/>
+    <circle cx="285.9" cy="276.8" r="3.2" class="marker trough"/>
+    <circle cx="330.1" cy="260.3" r="3.2" class="marker trough"/>
+    <circle cx="356.6" cy="272.2" r="3.2" class="marker trough"/>
+    <circle cx="387.6" cy="266.4" r="3.2" class="marker trough"/>
+    <circle cx="445.1" cy="249.3" r="3.2" class="marker trough"/>
+    <circle cx="480.5" cy="241.1" r="3.2" class="marker trough"/>
+    <circle cx="560.1" cy="209.7" r="3.2" class="marker trough"/>
+    <circle cx="577.8" cy="208.5" r="3.2" class="marker trough"/>
+    <circle cx="595.5" cy="205.3" r="3.2" class="marker trough"/>
+    <circle cx="613.2" cy="193.9" r="3.2" class="marker trough"/>
+    <circle cx="635.3" cy="193.9" r="3.2" class="marker trough"/>
+    <circle cx="706.1" cy="153.1" r="3.2" class="marker trough"/>
+    <circle cx="737.0" cy="142.6" r="3.2" class="marker trough"/>
+    <circle cx="754.7" cy="134.9" r="3.2" class="marker trough"/>
+  </g>
+
+  <text x="78" y="382" class="foot">Sources: Jorda-Schularick-Taylor R6, ABS, OECD, RBA.</text>
+</svg>

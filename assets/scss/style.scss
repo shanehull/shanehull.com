@@ -764,25 +764,59 @@ div.no-posts {
   }
 
   #TableOfContents {
-    padding-block: 1rem;
-    font-size: 1.3rem;
+    margin-block: 1.5rem;
+    padding: 0.25rem 0 0.25rem 1.1rem;
+    border-left: 1px solid rgba($light-text, 0.2);
+    font-size: 1.2rem;
+    line-height: 1.4;
+
+    &:empty {
+      display: none;
+    }
+
+    &::before {
+      content: "Contents";
+      display: block;
+      margin-bottom: 0.4rem;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.5;
+    }
 
     ul {
       list-style: none;
+      margin: 0;
       padding-left: 0;
     }
 
+    ul ul {
+      padding-left: 1rem;
+      font-size: 0.95em;
+    }
+
     li {
-      padding-block: 0.2rem;
+      padding-block: 0.15rem;
     }
 
     a {
       border-bottom: none;
-      opacity: 0.6;
-      transition: opacity 0.2s ease;
+      opacity: 0.75;
+      transition:
+        opacity 0.2s ease,
+        color 0.2s ease;
 
       &:hover {
         opacity: 1;
+        color: $light-icon;
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      border-left-color: rgba($dark-text, 0.2);
+
+      a:hover {
+        color: $dark-icon;
       }
     }
   }
@@ -932,6 +966,15 @@ table {
     tbody tr:nth-child(even) {
       background-color: rgba($dark-icon, 0.06);
     }
+  }
+}
+
+tbody tr.summary-row td {
+  border-top: 2px solid rgba($light-text, 0.4);
+  font-weight: 600;
+
+  @media (prefers-color-scheme: dark) {
+    border-top-color: rgba($dark-text, 0.4);
   }
 }
 
