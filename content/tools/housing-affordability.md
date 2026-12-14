@@ -30,8 +30,8 @@ Both measures are ratios in years. There is no index and no base year.
 
 $$
 \begin{gathered}
-T_t = \operatorname{Huber}\left(X_{t-15},\ldots,X_{t+14}\right) \\
-+ \operatorname{SD}\left(X_{t-15},\ldots,X_{t+14}\right)
+T_t = \operatorname{Huber}\left(X_{t-15},\ldots,X_{t+14}\right) + \\
+\quad \operatorname{SD}\left(X_{t-15},\ldots,X_{t+14}\right)
 \end{gathered}
 $$
 
