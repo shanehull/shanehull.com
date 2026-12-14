@@ -1,0 +1,12 @@
+{{ define "main" }}
+<main class="container">
+  <h2>{{ .Title }}</h2>
+  {{ with .Description }}
+    <p class="description"><i>{{ . }}</i></p>
+  {{ end }}
+  {{ .Content }}
+  <nav class="back-nav">
+    <a href="{{ .Params.back | default "/blog/" }}" class="back-link">&larr; {{ .Params.backLabel | default "Blog" }}</a>
+  </nav>
+</main>
+{{ end }}
