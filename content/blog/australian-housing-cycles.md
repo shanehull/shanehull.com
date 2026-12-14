@@ -85,7 +85,18 @@ The figure below shows the ratio with its threshold. The solid line is the price
 
 <p><em>Price in years of income per adult. The dashed line is the threshold. Amber marks stress years after the clean-up rule. Isolated years above the threshold are not marked. In 2026 the ratio is at a record but sits just below the threshold, so no year is marked. The shaded band is the price control of 1942 to 1952, when the published price was set by regulation rather than by the market. Source: JST, ABS, OECD.</em></p>
 
-Nothing after 1975 rises above the threshold on the income measure. The ratio reached 7.62 years in 2026, which is a record, and the threshold reached 7.65. The two are touching. The ratio is at a record while the affordability signal is not, for reasons set out below.
+Nothing after 1975 rises above the threshold on the income measure. In 2026 the ratio reached 7.62 years, a record, and the threshold reached 7.65. The ratio is 0.30 per cent below the threshold.
+
+The rise that began in 1997 is the largest in the series so far. The 2026 reading is the latest point and may mark the peak. That reading is annualised from the quarters published at the time of writing.
+
+| Rise         | Start | End  | Gain  | Change |
+| ------------ | ----- | ---- | ----- | ------ |
+| 1997 to 2026 | 3.98  | 7.62 | +3.64 | +92%   |
+| 1873 to 1889 | 2.44  | 4.16 | +1.72 | +71%   |
+| 1961 to 1974 | 3.12  | 4.03 | +0.91 | +29%   |
+| 1987 to 1989 | 3.58  | 4.43 | +0.85 | +24%   |
+
+<p><em>Years of income. Change is per cent. The 1949 to 1950 jump, from 2.26 to 4.62, is inside the price control window.</em></p>
 
 ## Dating the cycles
 
@@ -207,6 +218,8 @@ Price to rent uses the net rental yield, which is available from 1901. A dwellin
 
 The two measures disagree about the present. Income per adult has grown strongly since 2020, which keeps the price-to-income ratio near its threshold. Rents have grown more slowly than prices, which pushes the price-to-rent ratio above its threshold.
 
+The two completed rent stress episodes, 1919 to 1923 and 1973 to 1974, both overlapped income stress and ended at a real price peak, in 1923 and 1974. The 2021 to 2025 episode is still in progress. It contains the 2022 peak and 2023 trough, with no income stress overlap so far. The three rent stress episodes, two of them complete, are too few for a significance test.
+
 The yield is a modelled series, benchmarked to observed net yields and extended with rent and price indices. It is net of costs, so it sits below the gross yields quoted in listings. Treat it as a second opinion. Shmygel and Hoesli treat their own rent series the same way, and for the same reason: the data cover fewer years than the price series.
 
 ## Robustness
@@ -238,15 +251,15 @@ From 1959 to 1962, the ABS did not publish a separate rent index, and the net yi
 
 Three further limits apply. The threshold is local, so a permanent shift in the ratio eventually stops registering as affordability stress. The thirty-year window is truncated at both ends of the sample, so the first and last fifteen years are computed from fewer observations than the interior. And the ratio is not a household affordability measure: it ignores interest rates, credit conditions, deposit requirements and the distribution of income.
 
-2026 is a partial year, annualised from the quarters published at the time of writing. It will move.
+2026 is annualised from the quarters published at the time of writing. It will move.
 
 ## Conclusion
 
-Long-run Australian housing data support a simple description. Prices move in cycles of seven to eight years, expansions run longer than contractions, and affordability deteriorates in some of those cycles. Those cycles tend to last longer and rise further, and they include the two deepest contractions in the record. The largest boom in the record is an exception to that tendency.
+Over 156 years, Australian house prices have moved in cycles of seven to eight years, with expansions longer than contractions. Seven of the seventeen usable cycles contain at least one year of affordability stress. The income measure has four stress episodes, in the 1880s, the early 1920s, the Depression, and the 1970s. The Depression was the only income-led episode. The other three came from prices rising faster than incomes. Cycles that contain stress last longer and rise further. The two deepest contractions in the record both came from stress cycles. Outside those two, the falls in stress cycles are like the falls in other cycles. The 1994 to 2010 boom was the largest in the series and carried no stress, because the local threshold rose with the ratio.
 
-The framework measures how fast the ratio is moving away from its recent range. It identifies the episodes in which affordability deteriorates quickly, which are the episodes that have historically preceded the largest corrections. It is not a test of whether housing is expensive.
+The threshold rises with the ratio, so it measures how far the ratio has moved above its own recent range. The current rise, from 1997, is the largest in the ratio's record. Price to income reached 7.62 years in 2026, a record, and sits 0.30 per cent below its threshold. Whether the ratio moves above the threshold is yet to be seen. Price to rent has been above its threshold from 2021 to 2025. The income measure has not shown stress since 1975. The rent measure is in stress, and its current episode contains the 2022 price peak and 2023 trough. The two earlier rent stress episodes, 1919 to 1923 and 1973 to 1974, both overlapped income stress and ended at a real price peak.
 
-A ratio sitting at a record and flat is a different situation from a ratio at a record and still climbing, and the difference matters for how the risk resolves.
+The framework dates the episodes in which affordability deteriorates quickly. Those episodes have historically preceded the largest corrections. The 2026 reading is the last point in the series, annualised from the quarters published at the time of writing. Whether the rise continues or turns, and when, is outside the framework.
 
 ## Download the data
 
