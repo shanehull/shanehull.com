@@ -8,16 +8,25 @@ math: true
 
 The chart shows the mean Australian dwelling price in years of income and in years of net rent, from 1870 to the present.
 
+### Years of income
+
 $$
-\begin{gathered}
-\text{Price to income}_t = \frac{P_t}{Y_t / A_t} \\
+\text{Price to income}_t = \frac{P_t}{Y_t / A_t}
+$$
+
+\(P_t\) is the mean dwelling price, \(Y_t\) is nominal gross domestic product, and \(A_t\) is the adult population. The reading is the number of years of average income the dwelling is worth.
+
+### Years of net rent
+
+$$
 \text{Price to rent}_t = \frac{100}{y_t}
-\end{gathered}
 $$
 
-\(P_t\) is the mean dwelling price, \(Y_t\) is nominal gross domestic product, \(A_t\) is the adult population, and \(y_t\) is the net rental yield in per cent. Both readings are in years, with no index and no base year.
+\(y_t\) is the net rental yield in per cent. The reading is the number of years of rent the dwelling is worth.
 
-The dashed line is a local threshold:
+Both measures are ratios in years. There is no index and no base year.
+
+### The local threshold
 
 $$
 \begin{gathered}
