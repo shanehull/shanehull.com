@@ -1,0 +1,118 @@
+{
+  "figures": [
+    {
+      "type": "series",
+      "output": "content/blog/images/housing-income.svg",
+      "title": "Price to income and the affordability threshold, 1870 to 2026",
+      "subtitle": "Price in years of income per adult. The dashed line is the threshold: a Huber moving average over a centred 30-year window plus one standard deviation of the same window. Amber marks stress years after the clean-up rule. Isolated years above the threshold are not marked. The shaded band is the price control of 1942 to 1952, when the published price was set by regulation rather than by the market.",
+      "source": "Sources: Jorda-Schularick-Taylor R6, ABS, OECD. Method: Shmygel and Hoesli (2025).",
+      "data": "annual.csv",
+      "panels": [
+        {
+          "title": "Price to income, years of income per adult",
+          "field": "pti_years",
+          "threshold": "pti_threshold",
+          "stress": "pti_stress",
+          "format": "%.1f"
+        }
+      ],
+      "shades": [
+        {
+          "from": "1942-01-01",
+          "to": "1952-01-01",
+          "label": "price control"
+        }
+      ]
+    },
+    {
+      "type": "series",
+      "output": "content/blog/images/housing-rent.svg",
+      "title": "Price to rent and the affordability threshold, 1901 to 2025",
+      "subtitle": "Price in years of net rent. The dashed line is the threshold: a Huber moving average over a centred 30-year window plus one standard deviation of the same window. Amber marks stress years after the clean-up rule. Isolated years above the threshold are not marked. The shaded bands are the price control of 1942 to 1952, when prices were set by regulation, and the rent data break of 1959 to 1962, when the rent index changes basis.",
+      "source": "Sources: Jorda-Schularick-Taylor R6, OECD. Method: Shmygel and Hoesli (2025).",
+      "data": "annual.csv",
+      "panels": [
+        {
+          "title": "Price to rent, years of net rent",
+          "field": "ptr_years",
+          "threshold": "ptr_threshold",
+          "stress": "ptr_stress",
+          "format": "%.1f"
+        }
+      ],
+      "shades": [
+        {
+          "from": "1942-01-01",
+          "to": "1952-01-01",
+          "label": "price control"
+        },
+        {
+          "from": "1959-01-01",
+          "to": "1962-01-01",
+          "label": "rent data break"
+        }
+      ]
+    },
+    {
+      "type": "series",
+      "output": "content/blog/images/housing-data.svg",
+      "title": "Australian house prices and the price-to-income ratio, 1870 to 2026",
+      "subtitle": "Upper panel: mean dwelling price in 2025 dollars, logarithmic scale. Lower panel: price in years of income per adult. The shaded band is the price control of 1942 to 1952, when the published price was set by regulation rather than by the market.",
+      "source": "Sources: Jorda-Schularick-Taylor R6, ABS, OECD, RBA.",
+      "data": "annual.csv",
+      "panels": [
+        {
+          "title": "Real house price, 2025 dollars",
+          "field": "price_real",
+          "format": "%.0f",
+          "log": true
+        },
+        {
+          "title": "Price to income, years of income per adult",
+          "field": "pti_years",
+          "format": "%.1f"
+        }
+      ],
+      "shades": [
+        {
+          "from": "1942-01-01",
+          "to": "1952-01-01",
+          "label": "price control"
+        }
+      ]
+    },
+    {
+      "type": "series",
+      "output": "content/blog/images/housing-cycles.svg",
+      "title": "Australian real house prices and housing cycles, 1870 to 2026",
+      "subtitle": "Mean residential dwelling price in 2025 dollars, logarithmic scale. Markers date peaks and troughs with the Harding-Pagan rule. The shaded band is the price control of 1942 to 1952, when the published price was set by regulation rather than by the market.",
+      "source": "Sources: Jorda-Schularick-Taylor R6, ABS, OECD, RBA.",
+      "data": "annual.csv",
+      "panels": [
+        {
+          "title": "Real house price, 2025 dollars",
+          "field": "price_real",
+          "format": "%.0f",
+          "log": true,
+          "markers": [
+            {
+              "field": "price_real_peak",
+              "class": "peak"
+            },
+            {
+              "field": "price_real_trough",
+              "class": "trough"
+            }
+          ]
+        }
+      ],
+      "shades": [
+        {
+          "from": "1942-01-01",
+          "to": "1952-01-01",
+          "label": "price control"
+        }
+      ]
+    }
+  ]
+}
