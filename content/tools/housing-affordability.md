@@ -46,3 +46,5 @@ The rent measure uses a net yield, benchmarked to observed net yields and extend
 - Organisation for Economic Co-operation and Development, house price and rent indices
 - Reserve Bank of Australia, consumer price index
 
+The [method notes](/blog/data/housing-cycles/readme/) cover sources, construction and limitations.
+
