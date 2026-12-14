@@ -1,7 +1,7 @@
 ---
 title: "Housing cycles dataset: method notes"
 description: "Sources, construction and limitations for the long-run Australian housing affordability dataset."
-_build:
+build:
   list: never
 ---
 
