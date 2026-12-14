@@ -636,6 +636,8 @@ Copy this template exactly from `layouts/tools/msindex.html`. The layout is enti
 {{ end }}
 ```
 
+**Mode controls:** When a tool switches between measures, use a `<select name="...">` inside `.chart-controls` instead of extra radio groups. Add the select to every `hx-include` that carries state and to the download trigger. `chart-shareable.js` restores selects alongside radios and checkboxes from the query string. Styling comes from `.chart-controls select`.
+
 #### Step 4: Create Download Handlers
 
 You need three handlers: one for the chart rendering, one for generating download links, and two for returning data (JSON and CSV).
@@ -726,19 +728,25 @@ The `LineChart` template supports optional overlays via the `options` map:
 
 - **`showQuartiles`**: Set to `"true"` to display Q1 (25th percentile) and Q3 (75th percentile) lines. Defaults to `"false"`. Only shows if quartile data is provided.
 - **`showAverage`**: Set to `"true"` to display a horizontal average line. Defaults to `"false"`. Only shows if average data is provided.
+- **`showSecondary`**: Set to `"true"` to draw the `Secondary` series as a dashed amber line. Defaults to `"false"`. Rows with a nil `Secondary` leave a gap. `secondaryLabel` sets the legend label; it defaults to `"Secondary"`.
+- **`showHighlight`**: Set to `"true"` to colour and enlarge points where `Highlight` is true. Defaults to `"false"`.
+- **`shades`**: JSON array of `{"from", "to", "label"}` bands drawn behind the data. Each `from` and `to` must match a label in the series; bands outside the selected range are skipped.
 
 Example:
 
 ```go
 options := map[string]string{
-	"mainLabel":    "My Chart",
-	"yAxisLabel":   "Values",
-	"showQuartiles": "true",  // Show quartile bands
-	"showAverage":  "true",   // Show average line
+	"mainLabel":      "My Chart",
+	"yAxisLabel":     "Values",
+	"showQuartiles":  "true", // Show quartile bands
+	"showAverage":    "true", // Show average line
+	"showSecondary":  "true", // Show the secondary series
+	"showHighlight":  "true", // Mark highlighted points
+	"secondaryLabel": "Local threshold",
 }
 ```
 
-Both overlays are optional and can be independently controlled per chart.
+All overlays are optional and can be independently controlled per chart.
 
 ---
 
@@ -748,15 +756,20 @@ All chart tools use this generic data structure:
 
 ```go
 type LineChartData struct {
-	Date      string  `json:"date"`           // ISO date: "2024-01-01"
-	Value     float64 `json:"value"`          // Main metric value
-	Quartile1 float64 `json:"quartile1,omitempty"` // Q1 (25th percentile)
-	Quartile3 float64 `json:"quartile3,omitempty"` // Q3 (75th percentile)
-	Average   float64 `json:"average,omitempty"`   // Average line
+	Date      string   `json:"date"`                // ISO date: "2024-01-01"
+	Value     float64  `json:"value"`               // Main metric value
+	Quartile1 float64  `json:"quartile1,omitempty"` // Q1 (25th percentile)
+	Quartile3 float64  `json:"quartile3,omitempty"` // Q3 (75th percentile)
+	Average   float64  `json:"average,omitempty"`   // Average line
+	Secondary *float64 `json:"secondary,omitempty"` // Comparison series, nil leaves a gap
+	Highlight bool     `json:"highlight,omitempty"` // Emphasised point
+	Gap       bool     `json:"-"`                   // Emits null in the value array
 }
 ```
 
 Use `omitempty` to exclude fields from JSON when they're zero-valued. Only set fields that your tool needs.
+
+`Secondary` is a pointer so a missing secondary emits `null` rather than zero. `Highlight` marks a point for emphasis; the chart draws it amber and larger. `Gap` emits `null` for the value so the line breaks instead of connecting across a missing observation. Leave `Gap` false for every other tool.
 
 ---
 
@@ -787,11 +800,13 @@ Example output:
 ✅ **HTMX interactivity** – Controls trigger API requests, swapped content reinitializes chart  
 ✅ **Time range selection** – Max, 10Y, 5Y, 1Y buttons  
 ✅ **Optional quartile bands** – Toggle with checkbox  
+✅ **Optional secondary and highlight markers**: `showSecondary` and `showHighlight`  
+✅ **Optional shaded ranges**: `shades`  
 ✅ **Chart zoom/pan** – Drag to select time range, scroll wheel to zoom, pinch on mobile (via chartjs-plugin-zoom)  
 ✅ **Chart destruction/recreation** – Handles HTMX swaps correctly  
 ✅ **Responsive design** – Works on mobile and desktop  
 ✅ **CSP compliant** – No inline scripts, all JS external
-✅ **URL param sharing** – Controls sync to browser URL via `chart-shareable.js`, loaded in `chart-scripts.html` partial. URLs like `/tools/msindex/?range=5y&quartiles=on` restore chart state on load. Overlay params use explicit `on`/`off` values (not just presence/absence), and Go handlers check `r.URL.Query().Get("param") == "on"`.
+✅ **URL param sharing** – Controls sync to browser URL via `chart-shareable.js`, loaded in `chart-scripts.html` partial. URLs like `/tools/msindex/?range=5y&quartiles=on` restore chart state on load. The script handles radio inputs, checkboxes and selects. Overlay params use explicit `on`/`off` values (not just presence/absence), and Go handlers check `r.URL.Query().Get("param") == "on"`.
 
 ---
 

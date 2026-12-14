@@ -257,3 +257,5 @@ The files below are the data behind this article, generated from the sources des
 - <a href="/blog/data/housing-cycles/phases.csv" download hx-boost="false">Phases</a>: each cycle split into its expansion and contraction.
 - <a href="/blog/data/housing-cycles/robustness.csv" download hx-boost="false">Robustness</a>: the affordability test under different window lengths.
 - <a href="/blog/data/housing-cycles/readme/">Method notes</a>: sources, construction and limits.
+
+The same measures are available as an interactive chart: [Housing Affordability](/tools/housing-affordability/). It is supplementary to this article, uses the same method and data, and can extend beyond the 2026 sample as new data are added.

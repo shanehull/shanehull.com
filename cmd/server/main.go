@@ -261,6 +261,36 @@ func registerHandlers(mux *http.ServeMux) {
 		),
 	)
 
+	// Long-run housing affordability tool
+	mux.HandleFunc(
+		"/housing-affordability/chart",
+		middleware.CORS(
+			http.HandlerFunc(handlers.HousingAffordabilityHandler),
+			allowedOrigin,
+		),
+	)
+	mux.HandleFunc(
+		"/housing-affordability/downloads",
+		middleware.CORS(
+			http.HandlerFunc(handlers.HousingAffordabilityDownloadsHandler),
+			allowedOrigin,
+		),
+	)
+	mux.HandleFunc(
+		"/housing-affordability/data",
+		middleware.CORS(
+			http.HandlerFunc(handlers.HousingAffordabilityDataHandler),
+			allowedOrigin,
+		),
+	)
+	mux.HandleFunc(
+		"/housing-affordability/data.csv",
+		middleware.CORS(
+			http.HandlerFunc(handlers.HousingAffordabilityCSVHandler),
+			allowedOrigin,
+		),
+	)
+
 	// Divisia M4 to Gold tool
 	mux.HandleFunc(
 		"/m4-gold/chart",

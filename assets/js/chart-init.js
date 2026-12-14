@@ -1,4 +1,46 @@
 /**
+ * Draw optional vertical bands behind the data. Each range names a start and
+ * end label in the series; ranges outside the current view are skipped.
+ */
+const shadePlugin = {
+  id: "shades",
+  beforeDatasetsDraw(chart, args, opts) {
+    const ranges = (opts && opts.ranges) || [];
+    if (ranges.length === 0) return;
+    const labels = chart.data.labels || [];
+    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const fallback = dark
+      ? "rgba(156, 163, 175, 0.14)"
+      : "rgba(120, 113, 108, 0.14)";
+    const { ctx, chartArea, scales } = chart;
+
+    ranges.forEach(function (range) {
+      const from = labels.indexOf(range.from);
+      const to = labels.indexOf(range.to);
+      if (from < 0 || to < 0) return;
+      const x1 = scales.x.getPixelForValue(from);
+      const x2 = scales.x.getPixelForValue(to);
+      ctx.save();
+      ctx.fillStyle = range.color || fallback;
+      ctx.fillRect(
+        Math.min(x1, x2),
+        chartArea.top,
+        Math.abs(x2 - x1),
+        chartArea.bottom - chartArea.top,
+      );
+      if (range.label) {
+        ctx.fillStyle = dark ? "#9ca3af" : "#6b7280";
+        ctx.font = (chart.width < 500 ? "9px" : "11px") + " sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillText(range.label, Math.min(x1, x2) + 3, chartArea.top + 4);
+      }
+      ctx.restore();
+    });
+  },
+};
+
+/**
  * Initialize a Chart.js line chart with zoom and pan support
  */
 function initChartFromData() {
@@ -26,6 +68,7 @@ function initChartFromData() {
         labels: config.labels,
         datasets: config.datasets,
       },
+      plugins: [shadePlugin],
       options: {
         responsive: true,
         maintainAspectRatio: true,
@@ -62,6 +105,9 @@ function initChartFromData() {
             pan: {
               enabled: false,
             },
+          },
+          shades: {
+            ranges: config.shades || [],
           },
         },
         scales: {
