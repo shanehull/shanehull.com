@@ -1,0 +1,113 @@
+{{ define "main" }}
+<main class="container">
+  <h1>{{ .Title }}</h1>
+  <p class="description"><i>{{ .Description }}</i></p>
+  <hr />
+
+  <div class="chart-tool-wrapper">
+    <div class="chart-controls" hx-indicator="#chart-spinner">
+      <div class="control-group">
+        <label for="measure">Measure</label>
+        <select
+          id="measure"
+          name="measure"
+          hx-get="/housing-affordability/chart"
+          hx-target="#chart-inner"
+          hx-include="[name=range]"
+          hx-swap="innerHTML"
+          hx-trigger="change"
+        >
+          <option value="income" selected>Years of income</option>
+          <option value="rent">Years of net rent</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label>Time Range:</label>
+        <div class="button-group">
+          <label class="radio-label">
+            <input
+              type="radio"
+              name="range"
+              value="max"
+              checked
+              hx-get="/housing-affordability/chart"
+              hx-target="#chart-inner"
+              hx-include="[name=measure]"
+              hx-swap="innerHTML"
+              hx-trigger="load delay:200ms, change"
+            />
+            Max
+          </label>
+          <label class="radio-label">
+            <input
+              type="radio"
+              name="range"
+              value="50y"
+              hx-get="/housing-affordability/chart"
+              hx-target="#chart-inner"
+              hx-include="[name=measure]"
+              hx-swap="innerHTML"
+              hx-trigger="change"
+            />
+            50 Year
+          </label>
+          <label class="radio-label">
+            <input
+              type="radio"
+              name="range"
+              value="20y"
+              hx-get="/housing-affordability/chart"
+              hx-target="#chart-inner"
+              hx-include="[name=measure]"
+              hx-swap="innerHTML"
+              hx-trigger="change"
+            />
+            20 Year
+          </label>
+          <label class="radio-label">
+            <input
+              type="radio"
+              name="range"
+              value="10y"
+              hx-get="/housing-affordability/chart"
+              hx-target="#chart-inner"
+              hx-include="[name=measure]"
+              hx-swap="innerHTML"
+              hx-trigger="change"
+            />
+            10 Year
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <canvas id="chart-canvas"></canvas>
+      <div id="chart-inner"></div>
+      <div id="chart-spinner" class="chart-spinner" aria-hidden="true"></div>
+    </div>
+
+    <p class="chart-note">
+      Amber points mark stress years. The dashed line is the local threshold.
+      A single year above the threshold with no breach within two years either
+      side is not marked. Shading marks the price control of 1942 to 1952 and,
+      on the rent measure, the rent data break of 1959 to 1962.
+    </p>
+
+    <div
+      id="chart-downloads"
+      hx-get="/housing-affordability/downloads"
+      hx-include="[name=range],[name=measure]"
+      hx-trigger="load, change from:[name=range], change from:[name=measure]"
+      hx-swap="innerHTML"
+    ></div>
+  </div>
+
+  <div class="tool-instructions">{{ .Content }}</div>
+
+  <nav class="back-nav">
+    <a href="/tools/" class="back-link">&larr; Tools</a>
+  </nav>
+</main>
+{{ end }}

@@ -14,11 +14,14 @@ import (
 )
 
 type LineChartData struct {
-	Date      string  `json:"date"`
-	Value     float64 `json:"value"`
-	Quartile1 float64 `json:"quartile1,omitempty"`
-	Quartile3 float64 `json:"quartile3,omitempty"`
-	Average   float64 `json:"average,omitempty"`
+	Date      string   `json:"date"`
+	Value     float64  `json:"value"`
+	Quartile1 float64  `json:"quartile1,omitempty"`
+	Quartile3 float64  `json:"quartile3,omitempty"`
+	Average   float64  `json:"average,omitempty"`
+	Secondary *float64 `json:"secondary,omitempty"`
+	Highlight bool     `json:"highlight,omitempty"`
+	Gap       bool     `json:"-"`
 }
 
 func LineChart(canvasId string, data []LineChartData, showQuartiles bool, options map[string]string) templ.Component {
@@ -60,14 +63,28 @@ func LineChart(canvasId string, data []LineChartData, showQuartiles bool, option
 
 func buildChartDataAttributes(canvasId string, data []LineChartData, showQuartiles bool, options map[string]string) templ.Attributes {
 	labels := make([]string, len(data))
-	values := make([]float64, len(data))
+	values := make([]any, len(data))
+	secondary := make([]*float64, len(data))
+	colors := make([]string, len(data))
+	radii := make([]float64, len(data))
 	q1 := make([]float64, len(data))
 	q3 := make([]float64, len(data))
 	avg := make([]float64, len(data))
 
 	for i, d := range data {
 		labels[i] = d.Date
-		values[i] = d.Value
+		if d.Gap {
+			values[i] = nil
+		} else {
+			values[i] = d.Value
+		}
+		secondary[i] = d.Secondary
+		colors[i] = "#3b82f6"
+		radii[i] = 1
+		if d.Highlight {
+			colors[i] = "#f59e0b"
+			radii[i] = 4
+		}
 		q1[i] = d.Quartile1
 		q3[i] = d.Quartile3
 		avg[i] = d.Average
@@ -75,6 +92,9 @@ func buildChartDataAttributes(canvasId string, data []LineChartData, showQuartil
 
 	labelsJSON, _ := json.Marshal(labels)
 	valuesJSON, _ := json.Marshal(values)
+	secondaryJSON, _ := json.Marshal(secondary)
+	colorsJSON, _ := json.Marshal(colors)
+	radiiJSON, _ := json.Marshal(radii)
 	q1JSON, _ := json.Marshal(q1)
 	q3JSON, _ := json.Marshal(q3)
 	avgJSON, _ := json.Marshal(avg)
@@ -83,7 +103,22 @@ func buildChartDataAttributes(canvasId string, data []LineChartData, showQuartil
 	mainLabel := strings.ReplaceAll(options["mainLabel"], `"`, `\"`)
 	yAxisLabel := strings.ReplaceAll(options["yAxisLabel"], `"`, `\"`)
 
-	datasets := `[{"label":"` + mainLabel + `","data":` + string(valuesJSON) + `,"borderColor":"#3b82f6","backgroundColor":"rgba(59, 130, 246, 0.1)","borderWidth":2,"fill":true,"tension":0.1,"pointRadius":1}`
+	main := `{"label":"` + mainLabel + `","data":` + string(valuesJSON) + `,"borderColor":"#3b82f6","backgroundColor":"rgba(59, 130, 246, 0.1)","borderWidth":2,"fill":true,"tension":0.1,"pointRadius":1`
+	if options["showHighlight"] == "true" {
+		main += `,"pointBackgroundColor":` + string(colorsJSON) + `,"pointBorderColor":` + string(colorsJSON) + `,"pointRadius":` + string(radiiJSON) + `,"pointHoverRadius":4`
+	}
+	main += `}`
+	datasets := `[` + main
+
+	secondaryLabel := options["secondaryLabel"]
+	if secondaryLabel == "" {
+		secondaryLabel = "Secondary"
+	}
+	secondaryLabel = strings.ReplaceAll(secondaryLabel, `"`, `\"`)
+
+	if options["showSecondary"] == "true" {
+		datasets += `,{"label":"` + secondaryLabel + `","data":` + string(secondaryJSON) + `,"borderColor":"#f59e0b","borderDash":[5,5],"borderWidth":1.5,"fill":false,"pointRadius":0,"spanGaps":false}`
+	}
 
 	// Add average line if requested
 	if options["showAverage"] == "true" {
@@ -97,7 +132,12 @@ func buildChartDataAttributes(canvasId string, data []LineChartData, showQuartil
 
 	datasets += `]`
 
-	configJSON := `{"labels":` + string(labelsJSON) + `,"datasets":` + datasets + `,"yAxisLabel":"` + yAxisLabel + `","canvasId":"` + canvasId + `"}`
+	shades := options["shades"]
+	if shades == "" {
+		shades = "[]"
+	}
+
+	configJSON := `{"labels":` + string(labelsJSON) + `,"datasets":` + datasets + `,"yAxisLabel":"` + yAxisLabel + `","canvasId":"` + canvasId + `","shades":` + shades + `}`
 
 	return templ.Attributes{
 		"data-chart": configJSON,

@@ -5,7 +5,7 @@
  * On user change: writes current control state to the browser URL.
  */
 (function () {
-  var CONTROLS_SELECTOR = ".chart-controls input";
+  var CONTROLS_SELECTOR = ".chart-controls input, .chart-controls select";
   var suppressLoad = false;
 
   function getControls() {
@@ -17,7 +17,10 @@
     if (window.location.search.length === 0) return false;
 
     getControls().forEach(function (input) {
-      if (input.type === "radio") {
+      if (input.tagName === "SELECT") {
+        var value = params.get(input.name);
+        if (value !== null) input.value = value;
+      } else if (input.type === "radio") {
         input.checked = params.get(input.name) === input.value;
       } else if (input.type === "checkbox") {
         input.checked = params.get(input.name) === "on";
@@ -31,7 +34,9 @@
     var url = new URL(window.location);
 
     getControls().forEach(function (input) {
-      if (input.type === "radio") {
+      if (input.tagName === "SELECT") {
+        url.searchParams.set(input.name, input.value);
+      } else if (input.type === "radio") {
         if (input.checked) url.searchParams.set(input.name, input.value);
       } else if (input.type === "checkbox") {
         if (input.checked) {

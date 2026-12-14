@@ -143,6 +143,74 @@
   }
 }
 
+.chart-controls select {
+  align-self: flex-start;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 7px 34px 7px 11px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: $light-text;
+  background-color: $light-background;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23b86e3b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 10px 6px;
+  border: 1px solid rgba($light-icon, 0.3);
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+
+  @media (min-width: 768px) {
+    padding: 10px 40px 10px 16px;
+    font-size: 1rem;
+    background-position: right 16px center;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    color: $dark-text;
+    background-color: $dark-background;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23cc8850' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    border-color: rgba($dark-icon, 0.3);
+  }
+
+  &:hover {
+    border-color: rgba($light-icon, 0.6);
+
+    @media (prefers-color-scheme: dark) {
+      border-color: rgba($dark-icon, 0.6);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $light-icon;
+    outline-offset: 2px;
+
+    @media (prefers-color-scheme: dark) {
+      outline-color: $dark-icon;
+    }
+  }
+}
+
+.chart-note {
+  margin: -10px 0 20px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: rgba($light-text, 0.75);
+
+  @media (min-width: 768px) {
+    font-size: 0.9rem;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    color: rgba($dark-text, 0.75);
+  }
+}
+
 .chart-container {
   background-color: transparent;
   border: none;

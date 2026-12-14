@@ -11,3 +11,9 @@ import _ "embed"
 //go:embed gold_price.csv
 var GoldPriceCSV []byte
 
+// HousingCyclesCSV is the annual Australian housing series built by
+// cmd/house-cycles and published under content/blog/data/housing-cycles. The
+// affordability tool embeds the same rows the download serves.
+//
+//go:embed housing_cycles.csv
+var HousingCyclesCSV []byte

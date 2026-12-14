@@ -59,6 +59,7 @@ const (
 	oecdRPI     = "https://sdmx.oecd.org/public/rest/data/OECD.ECO.MPD,DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES,1.0/AUS.Q.RPI.?format=csvfile"
 	rbaCPI      = "https://www.rba.gov.au/statistics/tables/csv/g1-data.csv"
 	outPath     = "content/blog/data/housing-cycles/annual.csv"
+	embedPath   = "internal/data/housing_cycles.csv"
 	jstSnapshot = "internal/data/jst_australia.csv"
 )
 
@@ -91,6 +92,13 @@ func main() {
 		log.Fatal(err)
 	}
 	fmt.Printf("wrote %s: %d rows\n", out, len(res.Rows))
+
+	// The affordability tool embeds the same rows the download serves.
+	embed := filepath.Join(*root, embedPath)
+	if err := writeCSV(embed, res.Rows); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("wrote %s: %d rows\n", embed, len(res.Rows))
 
 	if err := writePhases(filepath.Join(dir, "phases.csv"), res.Phases); err != nil {
 		log.Fatal(err)
