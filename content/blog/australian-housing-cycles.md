@@ -173,7 +173,7 @@ In this sample, cycles with affordability stress last longer, with a median of e
 
 Mann-Whitney tests compare the two distributions on each measure. The two-sided p values are 0.054 for duration, 0.54 for rise, 0.31 for fall and 0.26 for first-year fall. A p value is the chance of a gap this large if the two groups had the same distribution. None is below 0.05, so the gaps are consistent with chance.
 
-The mean fall is twice as large, and nearly all of the gap comes from the two deepest contractions in the record: 1889 to 1897, where real prices fell 47 per cent after the Melbourne land boom, and 1929 to 1937, at 23 per cent. Remove both and the affordability stress group averages -8.3 per cent, close to the 8.4 per cent of the other ten. Given seven stress cycles in seventeen, the chance that the two deepest contractions both fall in the stress group is 15 per cent.
+The mean fall is twice as large, and nearly all of the gap comes from the two deepest contractions in the record: 1889 to 1895, where real prices fell 47 per cent after the Melbourne land boom, and 1929 to 1933, at 23 per cent. Remove both and the affordability stress group averages -8.3 per cent, close to the 8.4 per cent of the other ten. Given seven stress cycles in seventeen, the chance that the two deepest contractions both fall in the stress group is 15 per cent.
 
 The Australian medians point the same way as the averages Shmygel and Hoesli report for Stockholm: cycles flagged by the price-to-income ratio have comparable post-peak falls and longer, larger expansions.
 
@@ -255,11 +255,11 @@ The 2026 reading is annualised from the quarters published at the time of writin
 
 ## Conclusion
 
-Over 156 years, Australian house prices have moved in cycles of seven to eight years, with rises larger than falls. Seven of the seventeen usable cycles contain at least one year of affordability stress. The income measure has four stress episodes, in the 1880s, the early 1920s, the Depression, and the 1970s. The Depression was the only income-led episode. The other three came from prices rising faster than incomes. Outside the two deepest contractions, the falls in stress cycles are like the falls in other cycles. The 1994 to 2010 boom was the largest in the series and carried no stress, because the local threshold rose with the ratio.
+Over 156 years, Australian house prices have moved in cycles of seven to eight years, with rises larger than falls: the mean rise is 31.7 per cent and the mean fall 11.5 per cent. Seven of the seventeen usable cycles contain at least one year of affordability stress. The income measure has four stress episodes, in the 1880s, the early 1920s, the Depression, and the 1970s. Each sat at or just before a real price peak. The Depression was the only income-led episode. The other three came from prices rising faster than incomes. The two deepest contractions, 1889 to 1895 (-47 per cent) and 1929 to 1933 (-23 per cent), both occurred in cycles with affordability stress. Outside those two, the falls in stress cycles are like the falls in other cycles. The 1994 to 2010 boom was the largest in the series and carried no stress, because the local threshold rose with the ratio.
 
 The threshold rises with the ratio, so it measures how far the ratio has moved above its own recent range. The current rise, from 1997, is the largest in the ratio's record. Price to income reached 7.62 years in 2026, a record, and sits 0.30 per cent below its threshold. Whether the ratio moves above the threshold is yet to be seen. Price to rent has been above its threshold from 2021 to 2025. The income measure has not shown stress since 1975. The rent measure is in stress, and its current episode contains the 2022 price peak and 2023 trough. The two earlier rent stress episodes, 1919 to 1923 and 1973 to 1974, both overlapped income stress and ended at a real price peak.
 
-The framework dates the episodes in which affordability deteriorates quickly. The 2026 reading is the last point in the series, annualised from the quarters published at the time of writing. Whether the rise continues or turns, and when, is outside the framework.
+The framework dates the episodes in which affordability deteriorates quickly. The 2026 reading is the last point in the series, annualised from the quarters published at the time of writing, not a full year, and may mark the peak. Whether the rise continues or turns, and when, is outside the framework.
 
 ## Download the data
 
