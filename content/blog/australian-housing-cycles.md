@@ -150,9 +150,9 @@ Twenty cycles are dated between 1874 and 2022. Seventeen are usable. Three fall 
 
 <p><em>Mean dwelling price in 2025 dollars, logarithmic scale. Markers date peaks and troughs. The shaded band is the price control of 1942 to 1952, when the published price was set by regulation rather than by the market. Source: JST, ABS, OECD, RBA.</em></p>
 
-The expansion and contraction phases average 4.6 and 2.8 years. Rise and fall are skewed by two outliers, so in both columns the median is smaller in magnitude than the mean. The first year after a peak accounts for nearly half of the average total fall.
+The expansion and contraction phases average 4.4 and 2.9 years over the seventeen usable cycles. Rise and fall are skewed by two outliers, so in both columns the median is smaller in magnitude than the mean. The first year after a peak accounts for nearly half of the average total fall.
 
-Expansions run longer than contractions and add more than contractions remove. Real prices ended the series 16 times higher than they began.
+Rises are larger than falls: the mean rise is 31.7 per cent and the mean fall 11.5 per cent (Wilcoxon p=0.008). Expansions are longer in 8 of the 17 cycles (Wilcoxon p=0.38). Real prices ended the series 16 times higher than they began.
 
 ## Cycles with affordability stress
 
@@ -169,11 +169,11 @@ Seven of the seventeen usable cycles contain at least one year above the thresho
 | Median fall          | -11.6%               | -8.3%                   |
 | Mean first-year fall | -6.9%                | -3.9%                   |
 
-The mean fall is twice as large, and nearly all of the gap comes from two cycles: 1889 to 1897, where real prices fell 47 per cent after the Melbourne land boom, and 1929 to 1937, at 23 per cent. Remove both and the affordability stress group averages -8.3 per cent, close to the 8.4 per cent of the other ten.
+In this sample, cycles with affordability stress last longer, with a median of eight years against five, and rise further, with a median of 30 per cent against 20. The median fall is -11.6 per cent against -8.3. The sample is small: seven cycles against ten. Mann-Whitney tests compare the two groups. A p value is the probability of a difference at least this large if the two groups came from the same distribution. The two-sided p values are 0.054 for duration, 0.54 for rise, 0.31 for fall and 0.26 for first-year fall. None is below 0.05, so the sample does not separate the two groups.
 
-In this sample, cycles with affordability stress last longer, with a median of eight years against five, and rise further, with a median of 30 per cent against 20. The median fall is -11.6 per cent against -8.3. The sample is small: seven cycles against ten. Mann-Whitney tests give two-sided p values of 0.054 for duration, 0.54 for rise, 0.31 for fall and 0.26 for first-year fall.
+The mean fall is twice as large, and nearly all of the gap comes from the two deepest contractions in the record: 1889 to 1897, where real prices fell 47 per cent after the Melbourne land boom, and 1929 to 1937, at 23 per cent. Remove both and the affordability stress group averages -8.3 per cent, close to the 8.4 per cent of the other ten. Given seven stress cycles in seventeen, the chance that both of the two deepest fall in the stress group is 15 per cent.
 
-The direction matches what Shmygel and Hoesli report in Stockholm: cycles flagged by the price-to-income ratio have falls after the peak of a similar size and longer, larger expansions. The two deepest contractions in the Australian record fall in the affordability stress group.
+The direction matches what Shmygel and Hoesli report in Stockholm: cycles flagged by the price-to-income ratio have falls after the peak of a similar size and longer, larger expansions.
 
 ## Price-led and income-led stress
 
@@ -253,7 +253,7 @@ Three further limits apply. The threshold is local, so a permanent shift in the 
 
 ## Conclusion
 
-Over 156 years, Australian house prices have moved in cycles of seven to eight years, with expansions longer than contractions. Seven of the seventeen usable cycles contain at least one year of affordability stress. The income measure has four stress episodes, in the 1880s, the early 1920s, the Depression, and the 1970s. The Depression was the only income-led episode. The other three came from prices rising faster than incomes. The two deepest contractions in the record fall in stress cycles. Outside those two, the falls in stress cycles are like the falls in other cycles. The 1994 to 2010 boom was the largest in the series and carried no stress, because the local threshold rose with the ratio.
+Over 156 years, Australian house prices have moved in cycles of seven to eight years, with rises larger than falls. Seven of the seventeen usable cycles contain at least one year of affordability stress. The income measure has four stress episodes, in the 1880s, the early 1920s, the Depression, and the 1970s. The Depression was the only income-led episode. The other three came from prices rising faster than incomes. Outside the two deepest contractions, the falls in stress cycles are like the falls in other cycles. The 1994 to 2010 boom was the largest in the series and carried no stress, because the local threshold rose with the ratio.
 
 The threshold rises with the ratio, so it measures how far the ratio has moved above its own recent range. The current rise, from 1997, is the largest in the ratio's record. Price to income reached 7.62 years in 2026, a record, and sits 0.30 per cent below its threshold. Whether the ratio moves above the threshold is yet to be seen. Price to rent has been above its threshold from 2021 to 2025. The income measure has not shown stress since 1975. The rent measure is in stress, and its current episode contains the 2022 price peak and 2023 trough. The two earlier rent stress episodes, 1919 to 1923 and 1973 to 1974, both overlapped income stress and ended at a real price peak.
 
