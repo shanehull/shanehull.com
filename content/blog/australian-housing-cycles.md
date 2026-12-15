@@ -173,9 +173,9 @@ In this sample, cycles with affordability stress last longer, with a median of e
 
 Mann-Whitney tests compare the two distributions on each measure. The two-sided p values are 0.054 for duration, 0.54 for rise, 0.31 for fall and 0.26 for first-year fall. A p value is the chance of a gap this large if the two groups had the same distribution. None is below 0.05, so the gaps are consistent with chance.
 
-The mean fall is twice as large, and nearly all of the gap comes from the two deepest contractions in the record: 1889 to 1897, where real prices fell 47 per cent after the Melbourne land boom, and 1929 to 1937, at 23 per cent. Remove both and the affordability stress group averages -8.3 per cent, close to the 8.4 per cent of the other ten. Given seven stress cycles in seventeen, the chance that both of the two deepest fall in the stress group is 15 per cent.
+The mean fall is twice as large, and nearly all of the gap comes from the two deepest contractions in the record: 1889 to 1897, where real prices fell 47 per cent after the Melbourne land boom, and 1929 to 1937, at 23 per cent. Remove both and the affordability stress group averages -8.3 per cent, close to the 8.4 per cent of the other ten. Given seven stress cycles in seventeen, the chance that the two deepest contractions both fall in the stress group is 15 per cent.
 
-The Australian medians point in the same direction as the averages Shmygel and Hoesli report for Stockholm: cycles flagged by the price-to-income ratio have falls after the peak of a similar size and longer, larger expansions.
+The Australian medians point the same way as the averages Shmygel and Hoesli report for Stockholm: cycles flagged by the price-to-income ratio have comparable post-peak falls and longer, larger expansions.
 
 ## Price-led and income-led stress
 
