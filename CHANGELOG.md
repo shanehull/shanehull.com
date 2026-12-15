@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.3](https://github.com/shanehull/shanehull.com/compare/v1.6.2...v1.6.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* state that cycles run peak to peak ([#244](https://github.com/shanehull/shanehull.com/issues/244)) ([f890a2c](https://github.com/shanehull/shanehull.com/commit/f890a2c87d7166a379cefce7cae5bf15b89c03fe))
+
 ## [1.6.2](https://github.com/shanehull/shanehull.com/compare/v1.6.1...v1.6.2) (2026-12-15)
 
 
