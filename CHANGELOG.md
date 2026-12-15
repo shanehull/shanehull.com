@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.6.0](https://github.com/shanehull/shanehull.com/compare/v1.5.1...v1.6.0) (2026-12-15)
+
+
+### Features
+
+* add long-run Australian housing cycles, 1870 to 2026 ([#231](https://github.com/shanehull/shanehull.com/issues/231)) ([4e1cf96](https://github.com/shanehull/shanehull.com/commit/4e1cf96926de42d4406e4a21327c2fc863466865))
+* add the housing affordability chart tool ([#232](https://github.com/shanehull/shanehull.com/issues/232)) ([8070be7](https://github.com/shanehull/shanehull.com/commit/8070be750c90918f58a7aced29f4091512437c7b))
+
+
+### Bug Fixes
+
+* clean up the method notes and link them from the tool ([#237](https://github.com/shanehull/shanehull.com/issues/237)) ([6d5be47](https://github.com/shanehull/shanehull.com/commit/6d5be4726920e07f8bac2ee352ba94fa23d9f078))
+* drop the paper reference from the tool copy ([#238](https://github.com/shanehull/shanehull.com/issues/238)) ([483c490](https://github.com/shanehull/shanehull.com/commit/483c490b977e91f2d8b55b590c460d5c23d2cd0b))
+* expand the conclusion and tighten the article's claims ([#239](https://github.com/shanehull/shanehull.com/issues/239)) ([09409d3](https://github.com/shanehull/shanehull.com/commit/09409d3c56fa51e028200a978151896ce0349b2a))
+* render the method notes as a plain document ([#236](https://github.com/shanehull/shanehull.com/issues/236)) ([c6ed2e7](https://github.com/shanehull/shanehull.com/commit/c6ed2e75cebb0dc55eba811e32be1d5ecf956978))
+* use the build front matter key ([#234](https://github.com/shanehull/shanehull.com/issues/234)) ([4f5123a](https://github.com/shanehull/shanehull.com/commit/4f5123ad3fc615984bb452cb7188ed48ea2af961))
+
 ## [1.5.1](https://github.com/shanehull/shanehull.com/compare/v1.5.0...v1.5.1) (2026-12-04)
 
 
