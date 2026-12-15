@@ -30,7 +30,7 @@ A CSV with `measure`, `destination`, `value` and `move_required_pct`. Rows are s
 | `type`      | all        | `series` or `lollipop`.                                            |
 | `output`    | all        | Output SVG path, relative to the repository root.                  |
 | `title`     | all        | Figure title.                                                      |
-| `subtitle`  | all        | One line under the title.                                          |
+| `subtitle`  | all        | Text under the title. Long subtitles wrap across lines.           |
 | `source`    | all        | Footer text.                                                       |
 | `data`      | all        | CSV path, relative to the spec file.                               |
 | `start`     | `series`   | Optional ISO date. Rows before it are not plotted; the data file can keep the full history. |
