@@ -100,7 +100,7 @@ The rise that began in 1997 is the largest in the series so far. The 2026 readin
 
 ### The rule
 
-A cycle has four features: a peak, a trough, an expansion from trough to peak, and a contraction from peak to trough. The amplitude of a contraction is the fall in real prices. Its duration is the number of years from peak to trough.
+A cycle runs from one peak to the next and contains two phases: a contraction from peak to trough, then an expansion from trough to the next peak. The amplitude of a contraction is the fall in real prices. The duration of a contraction is the number of years from peak to trough.
 
 Peaks and troughs are dated on the real price series, meaning the nominal series divided by the consumer price index. A year is a peak when real prices are higher than in the two years either side, and a trough when they are lower. Peaks and troughs must alternate. When two peaks or two troughs appear in a row, the larger move from the preceding turning point is kept.
 
@@ -144,7 +144,7 @@ Twenty cycles are dated between 1874 and 2022. Seventeen are usable. Three fall 
   </tbody>
 </table>
 
-<p><em>Real house price changes, meaning prices adjusted for inflation. Fall is peak to trough. Rise is trough to the next peak. First year fall is the change in the first year after the peak. The last column marks cycles containing at least one year of affordability stress. The last two rows summarise the seventeen cycles.</em></p>
+<p><em>Cycles run from peak to peak. Real house price changes, meaning prices adjusted for inflation. Fall is peak to trough. Rise is trough to the next peak. First year fall is the change in the first year after the peak. The last column marks cycles containing at least one year of affordability stress. The last two rows summarise the seventeen cycles.</em></p>
 
 <img src="/blog/images/housing-cycles.svg?v=2026-12-15a" alt="Real Australian house prices, 1870 to 2026, on a logarithmic scale, with peaks and troughs marked" width="900" />
 
