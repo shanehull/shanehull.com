@@ -10,7 +10,7 @@ tags:
   - economic-history
 ---
 
-Housing is the largest asset most households will ever own, and the largest single store of household wealth in the country. Its price relative to income decides who can buy, how much debt a generation carries, and how much of a pay packet goes to shelter. That ratio matters most when it moves, and it has roughly doubled since the mid-1990s.
+Housing is the largest asset most households own and the largest single store of household wealth in the country. The ratio of house prices to income is a common measure of affordability, and it has roughly doubled since the mid-1990s.
 
 Australia has an unusually long record of house prices. The series used here begins in 1870, which gives 157 annual observations. That is long enough to contain several complete cycles, two world wars, the Depression, financial deregulation and the pandemic.
 
@@ -18,13 +18,11 @@ This study asks two questions of that record. The first is descriptive: when did
 
 The method follows Shmygel and Hoesli (2025), who apply it to Stockholm from 1420 to 2021. Housing cycles are dated from turning points in real prices, meaning prices adjusted for inflation. Affordability is measured as the ratio of the price of a dwelling to the income generated per adult, and a year counts as affordability stress when that ratio rises above a threshold built from the surrounding thirty years.
 
-Two results stand out. Australian housing has completed twenty cycles since 1874, averaging 7.4 years. Three of them cross the wartime price control of 1942 to 1952, when the published price was fixed by regulation rather than set by buyers and sellers, so their turning points are not market events. That leaves seventeen usable cycles. Seven of them contain at least one year of affordability stress, meaning a year in which the price-to-income ratio is unusually high relative to the surrounding thirty years. Those seven cycles last longer and rise further, with falls after the peak of a similar size.
-
-The rest of the article sets out the data and the two measures, dates the cycles, and reports the results. It then measures the same house price against rent instead of income, checks whether the results survive different window lengths, and closes with the limits of what the data can support.
+Two results stand out. Australian housing has completed twenty cycles since 1874, averaging 7.4 years. Three of them cross the wartime price control of 1942 to 1952, when the published price was fixed by regulation rather than set by buyers and sellers, so their turning points are not market events. That leaves seventeen usable cycles. Seven of them contain at least one year of affordability stress, meaning a year in which the price-to-income ratio is unusually high relative to the surrounding thirty years.
 
 ## Prices, income and rent
 
-Two series do the work, one for the price of a dwelling and one for the income available to buy it. A third, for rent, provides a second opinion on valuation.
+The analysis uses three series: the price of a dwelling, the income available to buy it, and rent.
 
 ### Prices
 
@@ -62,11 +60,11 @@ The price-to-income ratio tells you how expensive housing is. Affordability, in 
 
 A single average across the whole record would not work. Over 156 years the ratio has shifted level several times, most obviously after the financial deregulation of the 1990s. A threshold set against a century-wide average would call the 1950s cheap and the 2010s expensive on the strength of a structural change, and would say little about either.
 
-The threshold is therefore local in time: each year is judged against the thirty years around it. For each year it is a Huber moving average of the ratio over a thirty-year window centred on that year, plus one standard deviation of the ratio over the same window. The Huber average behaves like a mean when observations are ordinary and like a median when one observation is extreme, so a single spike does not lift the very threshold that is meant to detect it. The standard deviation does the same job for dispersion: it widens the threshold in volatile periods and narrows it in calm ones. The thirty-year window and the one-standard-deviation band are the paper's choices. The section on robustness re-runs the affordability test with 20, 40 and 50-year windows.
+The threshold is therefore local in time: each year is judged against the thirty years around it. For each year it is a Huber moving average of the ratio over a thirty-year window centred on that year, plus one standard deviation of the ratio over the same window. The Huber average is less sensitive to a single extreme observation than a simple mean. The standard deviation widens the threshold when the ratio is volatile and narrows it when the ratio is stable. The thirty-year window and the one-standard-deviation band are the paper's choices. The section on robustness re-runs the affordability test with 20, 40 and 50-year windows.
 
 ### When affordability is stressed
 
-A year counts as affordability stress when the ratio sits above that sum. Two years show what that means in practice. In 1974 the ratio was 4.03 years of income and the threshold was 3.81, so 1974 counts as stressed. In 2003 the ratio was 5.96 years and the threshold was 6.28, so 2003 does not, even though the ratio was far higher. The threshold moves with the era. One further rule removes noise: a signal that appears in a single year, with no signal in the two years before or after, is discarded. That is the paper's clean-up rule, and it prevents one-year wobbles from being reported as episodes.
+A year counts as affordability stress when the ratio sits above that sum. Two examples. In 1974 the ratio was 4.03 years of income and the threshold was 3.81, so 1974 counts as stressed. In 2003 the ratio was 5.96 years and the threshold was 6.28, so 2003 does not, even though the ratio was far higher. The threshold moves with the era. A signal that appears in a single year, with no signal in the two years before or after, is discarded. That is the paper's clean-up rule.
 
 Of the 146 years that can be assessed, which is the record minus the flagged windows, fifteen sit above the threshold. The clean-up rule drops 1870, at the truncated start of the sample, and 2017, an isolated breach, leaving thirteen. That is nine per cent of the sample. They cluster into four episodes. Following the paper, signals within two years of each other count as one episode, so 1920 and 1922 are one, and 1929, 1931 and 1932 are one.
 
@@ -77,7 +75,7 @@ Of the 146 years that can be assessed, which is the record minus the flagged win
 | 1929 to 1932 | 3              |
 | 1973 to 1975 | 3              |
 
-The episodes contain between two and five stressed years, because the threshold rises with the ratio and the signal fades as it catches up. The deterioration that precedes a breach runs far longer. The ratio rose across the fourteen years of the 1960 to 1974 cycle and cleared the threshold only in the last three. It has risen for three decades since the mid-1990s without a sustained breach.
+The episodes contain between two and five stressed years, because the threshold rises with the ratio. The ratio rises for longer before a breach than the breach itself: it rose across the fourteen years of the 1960 to 1974 cycle and cleared the threshold only in the last three. It has risen for three decades since the mid-1990s without a sustained breach.
 
 The figure below shows the ratio with its threshold. The solid line is the price in years of income per adult. The dashed line is the threshold, and amber marks the stress years after the clean-up rule.
 
@@ -85,7 +83,18 @@ The figure below shows the ratio with its threshold. The solid line is the price
 
 <p><em>Price in years of income per adult. The dashed line is the threshold. Amber marks stress years after the clean-up rule. Isolated years above the threshold are not marked. In 2026 the ratio is at a record but sits just below the threshold, so no year is marked. The shaded band is the price control of 1942 to 1952, when the published price was set by regulation rather than by the market. Source: JST, ABS, OECD.</em></p>
 
-Nothing after 1975 rises above the threshold on the income measure. The ratio reached 7.62 years in 2026, which is a record, and the threshold reached 7.65. The two are touching. The ratio is at a record while the affordability signal is not, for reasons set out below.
+Nothing after 1975 rises above the threshold on the income measure. In 2026 the ratio reached 7.62 years, a record, and the threshold reached 7.65. The ratio is 0.30 per cent below the threshold.
+
+The rise that began in 1997 is the largest in the series so far. The 2026 reading is the latest point and may mark the peak. That reading is annualised from the quarters published at the time of writing.
+
+| Rise         | Start | End  | Gain  | Change |
+| ------------ | ----- | ---- | ----- | ------ |
+| 1997 to 2026 | 3.98  | 7.62 | +3.64 | +92%   |
+| 1873 to 1889 | 2.44  | 4.16 | +1.72 | +71%   |
+| 1961 to 1974 | 3.12  | 4.03 | +0.91 | +29%   |
+| 1987 to 1989 | 3.58  | 4.43 | +0.85 | +24%   |
+
+<p><em>Years of income. Change is per cent. The 1949 to 1950 jump, from 2.26 to 4.62, is inside the price control window.</em></p>
 
 ## Dating the cycles
 
@@ -93,7 +102,7 @@ Nothing after 1975 rises above the threshold on the income measure. The ratio re
 
 A cycle has four features: a peak, a trough, an expansion from trough to peak, and a contraction from peak to trough. The amplitude of a contraction is the fall in real prices. Its duration is the number of years from peak to trough.
 
-Peaks and troughs are dated on the real price series, meaning the nominal series divided by the consumer price index. A year is a peak when real prices are higher than in the two years either side, and a trough when they are lower. Peaks and troughs must alternate. When two peaks or two troughs appear in a row, the larger move from the preceding turning point is kept, so the more economically significant turn survives.
+Peaks and troughs are dated on the real price series, meaning the nominal series divided by the consumer price index. A year is a peak when real prices are higher than in the two years either side, and a trough when they are lower. Peaks and troughs must alternate. When two peaks or two troughs appear in a row, the larger move from the preceding turning point is kept.
 
 The price series is used unsmoothed. Shmygel and Hoesli show that applying a Hodrick-Prescott filter, a standard smoothing method, to their annual data reduces the number of detected cycles from thirty to seven, and raises the average duration from 8.6 years to 38.3 years. Run on this data, the same filter leaves one cycle of 37 years. Smoothing removes exactly the turning points a cycle study is trying to date, so the raw annual series is used wherever annual data exist.
 
@@ -141,13 +150,13 @@ Twenty cycles are dated between 1874 and 2022. Seventeen are usable. Three fall 
 
 <p><em>Mean dwelling price in 2025 dollars, logarithmic scale. Markers date peaks and troughs. The shaded band is the price control of 1942 to 1952, when the published price was set by regulation rather than by the market. Source: JST, ABS, OECD, RBA.</em></p>
 
-The expansion and contraction phases average 4.6 and 2.8 years. Rise and fall are skewed by two outliers, so in both columns the median is smaller in magnitude than the mean. The first year after a peak accounts for nearly half of the average total fall, so most of the adjustment happens straight away.
+The expansion and contraction phases average 4.4 and 2.9 years over the seventeen usable cycles. Rise and fall are skewed by two outliers, so in both columns the median is smaller in magnitude than the mean. The first year after a peak accounts for nearly half of the average total fall.
 
-Expansions run longer than contractions and add more than contractions remove. A series with cyclical swings can still end up 16 times higher in real terms than it started.
+Rises are larger than falls: the mean rise is 31.7 per cent and the mean fall 11.5 per cent (Wilcoxon p=0.008). Expansions are longer in 8 of the 17 cycles (Wilcoxon p=0.38). Real prices ended the series 16 times higher than they began.
 
-## Cycles with affordability stress last longer
+## Cycles with affordability stress
 
-Seven of the seventeen usable cycles contain at least one year above the threshold. They differ from the rest, though less dramatically than the averages suggest.
+Seven of the seventeen usable cycles contain at least one year above the threshold.
 
 | Measure              | Affordability stress | No affordability stress |
 | -------------------- | -------------------- | ----------------------- |
@@ -160,11 +169,13 @@ Seven of the seventeen usable cycles contain at least one year above the thresho
 | Median fall          | -11.6%               | -8.3%                   |
 | Mean first-year fall | -6.9%                | -3.9%                   |
 
-The mean fall is twice as large, and nearly all of the gap comes from two cycles: 1889 to 1897, where real prices fell 47 per cent after the Melbourne land boom, and 1929 to 1937, at 23 per cent. Remove both and the affordability stress group averages -8.3 per cent, the same as the other ten.
+In this sample, cycles with affordability stress last longer, with a median of eight years against five, and rise further, with a median of 30 per cent against 20. The median fall is -11.6 per cent against -8.3. The sample is small: seven cycles against ten.
 
-Cycles with affordability stress last longer, by a median of eight years against five, and they rise further, by a median of 30 per cent against 20. The typical correction is larger, at -11.6 per cent against -8.3, but it is not twice as deep.
+Mann-Whitney tests compare the two distributions on each measure. The two-sided p values are 0.054 for duration, 0.54 for rise, 0.31 for fall and 0.26 for first-year fall. A p value is the chance of a gap this large if the two groups had the same distribution. None is below 0.05, so the gaps are consistent with chance.
 
-That is close to what Shmygel and Hoesli find in Stockholm, where cycles flagged by the price-to-income ratio have falls after the peak of a similar size and longer, larger expansions. The two deepest contractions in the Australian record fall in the affordability stress group, and both followed a sustained run in which prices outran incomes.
+The mean fall is twice as large, and nearly all of the gap comes from the two deepest contractions in the record: 1889 to 1897, where real prices fell 47 per cent after the Melbourne land boom, and 1929 to 1937, at 23 per cent. Remove both and the affordability stress group averages -8.3 per cent, close to the 8.4 per cent of the other ten. Given seven stress cycles in seventeen, the chance that the two deepest contractions both fall in the stress group is 15 per cent.
+
+The Australian medians point the same way as the averages Shmygel and Hoesli report for Stockholm: cycles flagged by the price-to-income ratio have comparable post-peak falls and longer, larger expansions.
 
 ## Price-led and income-led stress
 
@@ -193,11 +204,11 @@ The 1994 to 2010 cycle is the longest and largest in the series: sixteen years, 
 
 The 1960 to 1974 cycle, with a real rise of 92.5 per cent, does carry years of affordability stress.
 
-The threshold is local, so it rises with the ratio. Through 1994 to 2010, the ratio rose, and the threshold rose with it, so the gap between them stayed small. Stress here means the ratio rising clear of its threshold, not the ratio being high. The test therefore finds no stress.
+The threshold is local, so it rises with the ratio. Through 1994 to 2010, the ratio rose, and the threshold rose with it, so the gap between them stayed small. Stress is the ratio rising clear of its threshold. The test therefore finds no stress.
 
 ## The rent check
 
-Price to rent provides an independent test. A dwelling earns rent, so its price can be judged against the income it produces. The ratio of price to rent measures value against the asset's own income rather than against wages.
+Price to rent provides a second test. A dwelling earns rent, so its price can be judged against the income it produces. The ratio of price to rent measures value against the asset's own income rather than against wages.
 
 Price to rent uses the net rental yield, which is available from 1901. A dwelling cost 30.6 years of net rent in 1901 and 72.1 years in 2025. The rent index for 2026 is not published, so this series ends a year before the price series. On this measure the affordability stress is current. Price to rent sits above its threshold from 2021 to 2025, which is the only affordability stress episode after 1974. Two earlier years, 1901 and 1957, sit above the threshold but are dropped by the clean-up rule.
 
@@ -205,9 +216,11 @@ Price to rent uses the net rental yield, which is available from 1901. A dwellin
 
 <p><em>Price in years of net rent. The dashed line is the threshold. Amber marks stress years after the clean-up rule. Isolated years above the threshold are not marked. The shaded bands are the price control of 1942 to 1952, when prices were set by regulation, and the rent data break of 1959 to 1962, when the rent index changes basis. Source: JST, OECD.</em></p>
 
-The two measures disagree about the present. Income per adult has grown strongly since 2020, which keeps the price-to-income ratio near its threshold. Rents have grown more slowly than prices, which pushes the price-to-rent ratio above its threshold.
+The two measures give different readings for the present. Income per adult has grown strongly since 2020, which keeps the price-to-income ratio near its threshold. Rents have grown more slowly than prices, which pushes the price-to-rent ratio above its threshold.
 
-The yield is a modelled series, benchmarked to observed net yields and extended with rent and price indices. It is net of costs, so it sits below the gross yields quoted in listings. Treat it as a second opinion. Shmygel and Hoesli treat their own rent series the same way, and for the same reason: the data cover fewer years than the price series.
+The two completed rent stress episodes, 1919 to 1923 and 1973 to 1974, both overlapped income stress and ended at a real price peak, in 1923 and 1974. The 2021 to 2025 episode is still in progress. It contains the 2022 peak and 2023 trough, with no income stress overlap so far. The three rent stress episodes, two of them complete, are too few for a significance test.
+
+The yield is a modelled series, benchmarked to observed net yields and extended with rent and price indices. It is net of costs, so it sits below the gross yields quoted in listings. Shmygel and Hoesli treat their own rent series the same way, and for the same reason: the data cover fewer years than the price series.
 
 ## Robustness
 
@@ -220,11 +233,11 @@ The affordability test is re-run with windows of 20, 30, 40 and 50 years.
 | 40     | 12                         | 5        | 2.4 years    | 5                           |
 | 50     | 15                         | 7        | 2.1 years    | 7                           |
 
-The count moves between five and nine affordability stress cycles as the window changes, and the episodes get shorter as the window narrows. The conclusion does not change. Affordability stress concentrates in the 1880s, the interwar years and the 1970s, and the period after 1990 stays clear on the income measure under every window.
+The count moves between five and nine affordability stress cycles as the window changes. The mean episode is shortest at 20 years, at 1.6 years, and between 2.1 and 2.4 years at the longer windows. Affordability stress concentrates in the 1880s, the interwar years and the 1970s, and the period after 1990 stays clear on the income measure under every window.
 
 ## What the data cannot say
 
-Two stretches of the record are broken.
+Two stretches of the record are flagged.
 
 ### The war years
 
@@ -238,15 +251,15 @@ From 1959 to 1962, the ABS did not publish a separate rent index, and the net yi
 
 Three further limits apply. The threshold is local, so a permanent shift in the ratio eventually stops registering as affordability stress. The thirty-year window is truncated at both ends of the sample, so the first and last fifteen years are computed from fewer observations than the interior. And the ratio is not a household affordability measure: it ignores interest rates, credit conditions, deposit requirements and the distribution of income.
 
-2026 is a partial year, annualised from the quarters published at the time of writing. It will move.
+2026 is annualised from the quarters published at the time of writing. It will move.
 
 ## Conclusion
 
-Long-run Australian housing data support a simple description. Prices move in cycles of seven to eight years, expansions run longer than contractions, and affordability deteriorates in some of those cycles. Those cycles tend to last longer and rise further, and they include the two deepest contractions in the record. The largest boom in the record is an exception to that tendency.
+Over 156 years, Australian house prices have moved in cycles of seven to eight years, with rises larger than falls. Seven of the seventeen usable cycles contain at least one year of affordability stress. The income measure has four stress episodes, in the 1880s, the early 1920s, the Depression, and the 1970s. The Depression was the only income-led episode. The other three came from prices rising faster than incomes. Outside the two deepest contractions, the falls in stress cycles are like the falls in other cycles. The 1994 to 2010 boom was the largest in the series and carried no stress, because the local threshold rose with the ratio.
 
-The framework measures how fast the ratio is moving away from its recent range. It identifies the episodes in which affordability deteriorates quickly, which are the episodes that have historically preceded the largest corrections. It is not a test of whether housing is expensive.
+The threshold rises with the ratio, so it measures how far the ratio has moved above its own recent range. The current rise, from 1997, is the largest in the ratio's record. Price to income reached 7.62 years in 2026, a record, and sits 0.30 per cent below its threshold. Whether the ratio moves above the threshold is yet to be seen. Price to rent has been above its threshold from 2021 to 2025. The income measure has not shown stress since 1975. The rent measure is in stress, and its current episode contains the 2022 price peak and 2023 trough. The two earlier rent stress episodes, 1919 to 1923 and 1973 to 1974, both overlapped income stress and ended at a real price peak.
 
-A ratio sitting at a record and flat is a different situation from a ratio at a record and still climbing, and the difference matters for how the risk resolves.
+The framework dates the episodes in which affordability deteriorates quickly. The 2026 reading is the last point in the series, annualised from the quarters published at the time of writing. Whether the rise continues or turns, and when, is outside the framework.
 
 ## Download the data
 
