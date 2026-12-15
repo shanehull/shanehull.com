@@ -28,7 +28,7 @@ The gross measure is the usual long-run comparison. A net cap rate after vacancy
 
 The numerator is an index, not a dollar price. Both measures are therefore indices, 1996 = 100. They show the change in the ratio, not the level in years of income or rent.
 
-<img src="/blog/images/housing-valuation-2026-q2.svg?v=2026-11-13b" alt="Two panels: price to income index and price to rent index, 1996 = 100, with 25th and 75th percentile lines, income to 2026-Q1 and rent to 2025-Q3" width="900" />
+<img src="/blog/images/housing-valuation-2026-q2.svg?v=2026-12-15a" alt="Two panels: price to income index and price to rent index, 1996 = 100, with 25th and 75th percentile lines, income to 2026-Q1 and rent to 2025-Q3" width="900" />
 
 <p><em>Indices, 1996 = 100. Data to 2026-Q1 for price-to-income and 2025-Q3 for price-to-rent. Dashed lines mark the 25th and 75th percentiles of the period shown. The figure starts below 100. The rent series' earlier observations are lower. Sources: OECD and ABS. Live charts: <a href="/tools/house-prices-to-income/">price to income</a> and <a href="/tools/house-prices-to-rent/">price to rent</a>.</em></p>
 
@@ -49,7 +49,7 @@ The pre-2000 index levels are the reference because the rules changed after that
 
 The central question is how far prices would have to fall to reach the 1996 level. Price-to-income falls 50%; price-to-rent falls 63%.
 
-<img src="/blog/images/housing-valuation-2026-q2-destinations.svg?v=2026-11-13c" alt="Lollipop chart of the price fall required to reach each destination: 50% for price-to-income at its 1996 level and 63% for price-to-rent at its 1996 level." width="900" />
+<img src="/blog/images/housing-valuation-2026-q2-destinations.svg?v=2026-12-15a" alt="Lollipop chart of the price fall required to reach each destination: 50% for price-to-income at its 1996 level and 63% for price-to-rent at its 1996 level." width="900" />
 
 <p><em>Price fall required to reach the 1996 level.</em></p>
 

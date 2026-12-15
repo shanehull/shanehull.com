@@ -40,7 +40,7 @@ The denominator is adults rather than persons for a specific reason. The average
 
 Dividing the price by income per adult gives a number in years. It answers a concrete question: how many years of the income generated per adult would be needed to buy the average dwelling outright, before tax, interest and living costs. In 1880 the answer is 2.9 years. In 2026 it is 7.6 years.
 
-<img src="/blog/images/housing-data.svg?v=2026-12-14m" alt="Real Australian house prices in 2025 dollars on a logarithmic scale, and the price-to-income ratio in years of income per adult, 1870 to 2026" width="900" />
+<img src="/blog/images/housing-data.svg?v=2026-12-15a" alt="Real Australian house prices in 2025 dollars on a logarithmic scale, and the price-to-income ratio in years of income per adult, 1870 to 2026" width="900" />
 
 <p><em>Upper panel: mean dwelling price in 2025 dollars, logarithmic scale. Lower panel: price in years of income per adult. The shaded band is the price control of 1942 to 1952, when the published price was set by regulation rather than by the market. Source: JST, ABS, OECD, RBA.</em></p>
 
@@ -79,7 +79,7 @@ The episodes contain between two and five stressed years, because the threshold 
 
 The figure below shows the ratio with its threshold. The solid line is the price in years of income per adult. The dashed line is the threshold, and amber marks the stress years after the clean-up rule.
 
-<img src="/blog/images/housing-income.svg?v=2026-12-14n" alt="Price to income in years of income per adult, with a rolling affordability threshold and years of affordability stress highlighted" width="900" />
+<img src="/blog/images/housing-income.svg?v=2026-12-15a" alt="Price to income in years of income per adult, with a rolling affordability threshold and years of affordability stress highlighted" width="900" />
 
 <p><em>Price in years of income per adult. The dashed line is the threshold. Amber marks stress years after the clean-up rule. Isolated years above the threshold are not marked. In 2026 the ratio is at a record but sits just below the threshold, so no year is marked. The shaded band is the price control of 1942 to 1952, when the published price was set by regulation rather than by the market. Source: JST, ABS, OECD.</em></p>
 
@@ -146,7 +146,7 @@ Twenty cycles are dated between 1874 and 2022. Seventeen are usable. Three fall 
 
 <p><em>Real house price changes, meaning prices adjusted for inflation. Fall is peak to trough. Rise is trough to the next peak. First year fall is the change in the first year after the peak. The last column marks cycles containing at least one year of affordability stress. The last two rows summarise the seventeen cycles.</em></p>
 
-<img src="/blog/images/housing-cycles.svg?v=2026-12-14m" alt="Real Australian house prices, 1870 to 2026, on a logarithmic scale, with peaks and troughs marked" width="900" />
+<img src="/blog/images/housing-cycles.svg?v=2026-12-15a" alt="Real Australian house prices, 1870 to 2026, on a logarithmic scale, with peaks and troughs marked" width="900" />
 
 <p><em>Mean dwelling price in 2025 dollars, logarithmic scale. Markers date peaks and troughs. The shaded band is the price control of 1942 to 1952, when the published price was set by regulation rather than by the market. Source: JST, ABS, OECD, RBA.</em></p>
 
@@ -212,7 +212,7 @@ Price to rent provides a second test. A dwelling earns rent, so its price can be
 
 Price to rent uses the net rental yield, which is available from 1901. A dwelling cost 30.6 years of net rent in 1901 and 72.1 years in 2025. The rent index for 2026 is not published, so this series ends a year before the price series. On this measure the affordability stress is current. Price to rent sits above its threshold from 2021 to 2025, which is the only affordability stress episode after 1974. Two earlier years, 1901 and 1957, sit above the threshold but are dropped by the clean-up rule.
 
-<img src="/blog/images/housing-rent.svg?v=2026-12-14n" alt="Price to rent in years of net rent, with a rolling affordability threshold and years of affordability stress highlighted" width="900" />
+<img src="/blog/images/housing-rent.svg?v=2026-12-15a" alt="Price to rent in years of net rent, with a rolling affordability threshold and years of affordability stress highlighted" width="900" />
 
 <p><em>Price in years of net rent. The dashed line is the threshold. Amber marks stress years after the clean-up rule. Isolated years above the threshold are not marked. The shaded bands are the price control of 1942 to 1952, when prices were set by regulation, and the rent data break of 1959 to 1962, when the rent index changes basis. Source: JST, OECD.</em></p>
 

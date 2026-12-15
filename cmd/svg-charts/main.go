@@ -17,6 +17,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 type spec struct {
@@ -144,11 +145,12 @@ func seriesSVG(fig figure, baseDir string) (string, error) {
 		width       = 900
 		left        = 78
 		right       = 132
-		top         = 118
 		bottom      = 100
 		panelHeight = 186
 		panelGap    = 86
 	)
+	subtitleLines := wrapText(fig.Subtitle, (width-left-42)/7)
+	top := 118 + (len(subtitleLines)-1)*subheadLineHeight
 	plotWidth := width - left - right
 	height := top + len(fig.Panels)*panelHeight + (len(fig.Panels)-1)*panelGap + bottom
 
@@ -224,8 +226,11 @@ func seriesSVG(fig figure, baseDir string) (string, error) {
 
   <rect width="%d" height="%d" class="bg"/>
   <text x="%d" y="38" class="heading">%s</text>
-  <text x="%d" y="62" class="subhead">%s</text>
-`, width, height, width, height, escape(fig.Title), escape(fig.Subtitle), styleBlock, width, height, left, escape(fig.Title), left, escape(fig.Subtitle))
+`, width, height, width, height, escape(fig.Title), escape(fig.Subtitle), styleBlock, width, height, left, escape(fig.Title))
+	for i, line := range subtitleLines {
+		fmt.Fprintf(&b, `  <text x="%d" y="%d" class="subhead">%s</text>
+`, left, 62+i*subheadLineHeight, escape(line))
+	}
 
 	for i, p := range fig.Panels {
 		topY := top + i*(panelHeight+panelGap)
@@ -561,12 +566,14 @@ func lollipopSVG(fig figure, baseDir string) (string, error) {
 		width  = 900
 		left   = 258
 		right  = 112
-		top    = 116
 		rowH   = 56
 		bottom = 70
 	)
+	subtitleLines := wrapText(fig.Subtitle, (width-42-42)/7)
+	sourceLines := wrapText(fig.Source, (width-42-42)/7)
+	top := 116 + (len(subtitleLines)-1)*subheadLineHeight
 	plotW := width - left - right
-	height := top + len(bars)*rowH + bottom
+	height := top + len(bars)*rowH + bottom + (len(sourceLines)-1)*subheadLineHeight
 	maxFall := 0.0
 	for _, b := range bars {
 		if b.move > maxFall {
@@ -586,8 +593,11 @@ func lollipopSVG(fig figure, baseDir string) (string, error) {
 
   <rect width="%d" height="%d" class="bg"/>
   <text x="42" y="40" class="heading">%s</text>
-  <text x="42" y="66" class="subhead">%s</text>
-`, width, height, width, height, escape(fig.Title), escape(fig.Subtitle), styleBlock, width, height, escape(fig.Title), escape(fig.Subtitle))
+`, width, height, width, height, escape(fig.Title), escape(fig.Subtitle), styleBlock, width, height, escape(fig.Title))
+	for i, line := range subtitleLines {
+		fmt.Fprintf(&b, `  <text x="42" y="%d" class="subhead">%s</text>
+`, 66+i*subheadLineHeight, escape(line))
+	}
 
 	for tick := 0.0; tick <= axisMax; tick += 0.1 {
 		fmt.Fprintf(&b, `  <line x1="%.1f" y1="%d" x2="%.1f" y2="%d" class="grid"/>
@@ -610,10 +620,12 @@ func lollipopSVG(fig figure, baseDir string) (string, error) {
 `, left-18, y-2, escape(row.label), left-18, y+18, escape(row.detail), x(0), y, end, y, accentClass, end, y, accentClass, end+14, y+4, int(math.Round(row.move*100)))
 	}
 
-	fmt.Fprintf(&b, `
-  <text x="42" y="%d" class="subhead">%s</text>
-</svg>
-`, height-18, escape(fig.Source))
+	fmt.Fprintf(&b, "\n")
+	for i, line := range sourceLines {
+		fmt.Fprintf(&b, `  <text x="42" y="%d" class="subhead">%s</text>
+`, height-18-(len(sourceLines)-1-i)*subheadLineHeight, escape(line))
+	}
+	fmt.Fprintf(&b, "</svg>\n")
 	return b.String(), nil
 }
 
@@ -647,6 +659,32 @@ func quantile(values []float64, p float64) float64 {
 	lo := int(math.Floor(index))
 	hi := int(math.Ceil(index))
 	return sorted[lo]*(1-(index-float64(lo))) + sorted[hi]*(index-float64(lo))
+}
+
+const subheadLineHeight = 18
+
+// wrapText breaks text into lines of at most maxChars characters on word
+// boundaries. SVG has no font metrics, so callers estimate maxChars from the
+// available width and the 13px system font.
+func wrapText(text string, maxChars int) []string {
+	words := strings.Fields(text)
+	if len(words) == 0 {
+		return []string{""}
+	}
+	lines := make([]string, 0, len(words)/8+1)
+	line := words[0]
+	lineLen := utf8.RuneCountInString(line)
+	for _, word := range words[1:] {
+		wordLen := utf8.RuneCountInString(word)
+		if lineLen+1+wordLen <= maxChars {
+			line += " " + word
+			lineLen += 1 + wordLen
+			continue
+		}
+		lines = append(lines, line)
+		line, lineLen = word, wordLen
+	}
+	return append(lines, line)
 }
 
 func escape(value string) string {

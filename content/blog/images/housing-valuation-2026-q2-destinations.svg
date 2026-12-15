@@ -10,7 +10,15 @@
     .plot { fill: none; stroke: rgba(75, 85, 99, 0.18); }
     .grid { stroke: rgba(75, 85, 99, 0.15); stroke-width: 1; }
     .tick { fill: #6b7280; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .tick-mark { stroke: rgba(75, 85, 99, 0.35); stroke-width: 1; }
     .line { fill: none; stroke: #3b82f6; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .line.accent { stroke: #b86e3b; }
+    .threshold { fill: none; stroke: #6b7280; stroke-width: 1.5; stroke-dasharray: 4 4; }
+    .shade { fill: rgba(120, 113, 108, 0.14); }
+    .shade-label { fill: #6b7280; font-size: 11px; }
+    .marker { fill: #f5f2ed; stroke-width: 1.6; }
+    .marker.peak { stroke: #b86e3b; }
+    .marker.trough { stroke: #3b82f6; }
     .quartile { stroke-width: 1; stroke-dasharray: 5 5; }
     .quartile.q1 { stroke: #c86464; }
     .quartile.q3 { stroke: #64a864; }
@@ -30,6 +38,7 @@
       .bg { fill: #1a1b1e; }
       .heading, .panel-title, .latest, .row-label, .fall { fill: #e5dfd7; }
       .subhead, .tick, .row-detail, .foot { fill: #9ca3af; }
+      .tick-mark { stroke: rgba(209, 213, 219, 0.35); }
       .plot { stroke: rgba(209, 213, 219, 0.2); }
       .grid { stroke: rgba(209, 213, 219, 0.15); }
       .quartile.q1 { stroke: #f87171; }
@@ -39,6 +48,11 @@
       .stem { stroke: #6b7280; }
       .stem.accent { stroke: #cc8850; }
       .dot.accent { fill: #cc8850; }
+      .line.accent { stroke: #cc8850; }
+      .threshold { stroke: #9ca3af; }
+      .marker { fill: #1a1b1e; }
+      .shade { fill: rgba(156, 163, 175, 0.14); }
+      .shade-label { fill: #9ca3af; }
     }</style>
 
   <rect width="900" height="298" class="bg"/>
