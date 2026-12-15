@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.2](https://github.com/shanehull/shanehull.com/compare/v1.6.1...v1.6.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* clarify the 2026 snapshot and GDP proxy ([#242](https://github.com/shanehull/shanehull.com/issues/242)) ([b5ad4a4](https://github.com/shanehull/shanehull.com/commit/b5ad4a43c4bf993100bcad7dddd224bc9e1e7959))
+
 ## [1.6.1](https://github.com/shanehull/shanehull.com/compare/v1.6.0...v1.6.1) (2026-12-15)
 
 
