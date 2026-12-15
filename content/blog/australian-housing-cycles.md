@@ -251,7 +251,7 @@ From 1959 to 1962, the ABS did not publish a separate rent index, and the net yi
 
 Three further limits apply. The threshold is local, so a permanent shift in the ratio eventually stops registering as affordability stress. The thirty-year window is truncated at both ends of the sample, so the first and last fifteen years are computed from fewer observations than the interior. And the ratio is not a household affordability measure: it ignores interest rates, credit conditions, deposit requirements and the distribution of income.
 
-2026 is annualised from the quarters published at the time of writing. It will move.
+The 2026 reading is annualised from the quarters published at the time of writing, not a full year.
 
 ## Conclusion
 
