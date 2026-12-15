@@ -115,6 +115,8 @@ All growth rates after 2020 are spliced onto the 2020 level of the JST series. R
 
 The ratio uses nominal GDP per adult rather than per capita. Household size fell from about 4.5 persons in 1880 to about 2.5 today, so a per-capita ratio rises mechanically as each dwelling serves fewer people. Shmygel and Hoesli use per capita because no household series exists for Stockholm over six centuries. Stapledon used per adult for Australia and argued for it. Per capita is recoverable from the published columns.
 
+GDP per adult is a broad proxy for income: it includes wages, profits, rents and government output. Household income and wage series are narrower and are not available on a consistent basis across the period.
+
 Price to rent is the reciprocal of the net yield. A rise in `ptr_years` means a dwelling costs more years of rent than before.
 
 ## Data quality windows

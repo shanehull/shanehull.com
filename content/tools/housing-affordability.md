@@ -14,7 +14,7 @@ $$
 \text{Price to income}_t = \frac{P_t}{Y_t / A_t}
 $$
 
-\(P_t\) is the mean dwelling price, \(Y_t\) is nominal gross domestic product, and \(A_t\) is the adult population. The reading is the number of years of average income the dwelling is worth.
+\(P_t\) is the mean dwelling price, \(Y_t\) is nominal gross domestic product, and \(A_t\) is the adult population. GDP per adult is a broad proxy for income: it includes wages, profits, rents and government output. The reading is the number of years of income generated per adult the dwelling is worth.
 
 ### Years of net rent
 
