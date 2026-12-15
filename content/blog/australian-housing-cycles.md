@@ -171,7 +171,7 @@ Seven of the seventeen usable cycles contain at least one year above the thresho
 
 In this sample, cycles with affordability stress last longer, with a median of eight years against five, and rise further, with a median of 30 per cent against 20. The median fall is -11.6 per cent against -8.3. The sample is small: seven cycles against ten.
 
-Mann-Whitney tests compare the two distributions on each measure. The two-sided p values are 0.054 for duration, 0.54 for rise, 0.31 for fall and 0.26 for first-year fall. A p value is the chance of a gap this large if the two groups had the same distribution. None is below 0.05.
+Mann-Whitney tests compare the two distributions on each measure. The two-sided p values are 0.054 for duration, 0.54 for rise, 0.31 for fall and 0.26 for first-year fall. A p value is the chance of a gap this large if the two groups had the same distribution. None is below 0.05, so the gaps are consistent with chance.
 
 The mean fall is twice as large, and nearly all of the gap comes from the two deepest contractions in the record: 1889 to 1897, where real prices fell 47 per cent after the Melbourne land boom, and 1929 to 1937, at 23 per cent. Remove both and the affordability stress group averages -8.3 per cent, close to the 8.4 per cent of the other ten. Given seven stress cycles in seventeen, the chance that both of the two deepest fall in the stress group is 15 per cent.
 
