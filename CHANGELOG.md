@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.4](https://github.com/shanehull/shanehull.com/compare/v1.6.3...v1.6.4) (2026-12-15)
+
+
+### Bug Fixes
+
+* state the deepest contractions in the conclusion ([#246](https://github.com/shanehull/shanehull.com/issues/246)) ([7ceb9a8](https://github.com/shanehull/shanehull.com/commit/7ceb9a81c29bfc4ea15b74ad1d49d218451f54ab))
+
 ## [1.6.3](https://github.com/shanehull/shanehull.com/compare/v1.6.2...v1.6.3) (2026-12-15)
 
 
