@@ -6,19 +6,18 @@ import (
 	"bytes"
 	"context"
 	"encoding/csv"
-	"encoding/json"
 	"fmt"
-	"io"
 	"math"
-	"net/http"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/shanehull/shanehull.com/internal/abs"
 	"github.com/shanehull/shanehull.com/internal/data"
-	"github.com/shanehull/shanehull.com/internal/xlsx"
+	"github.com/shanehull/shanehull.com/internal/oecd"
+	"github.com/shanehull/shanehull.com/internal/rba"
 )
 
 const (
@@ -40,13 +39,13 @@ const (
 
 	thresholdWindow = 30
 
-	absANA     = "https://data.api.abs.gov.au/rest/data/ABS,ANA_AGG,1.0.0/M3.GPM.20.AUS.Q?format=jsondata&startPeriod=1959"
-	absERP     = "https://data.api.abs.gov.au/rest/data/ABS,ERP_Q,1.0.0/1.3..AUS.Q?format=jsondata&startPeriod=2018"
-	absDwell   = "https://data.api.abs.gov.au/rest/data/ABS,RES_DWELL_ST,1.0.0/all?format=jsondata&startPeriod=2020"
-	absHistPop = "https://www.abs.gov.au/statistics/people/population/historical-population/2021/HPDC2.xlsx"
-	oecdHPI    = "https://sdmx.oecd.org/public/rest/data/OECD.ECO.MPD,DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES,1.0/AUS.Q.HPI.?format=csvfile"
-	oecdRPI    = "https://sdmx.oecd.org/public/rest/data/OECD.ECO.MPD,DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES,1.0/AUS.Q.RPI.?format=csvfile"
-	rbaCPI     = "https://www.rba.gov.au/statistics/tables/csv/g1-data.csv"
+	absGDPPath                  = "/rest/data/ABS,ANA_AGG,1.0.0/M3.GPM.20.AUS.Q?format=jsondata&startPeriod=1959"
+	absPopulationPath           = "/rest/data/ABS,ERP_Q,1.0.0/1.3..AUS.Q?format=jsondata&startPeriod=2018"
+	absDwellingsPath            = "/rest/data/ABS,RES_DWELL_ST,1.0.0/all?format=jsondata&startPeriod=2020"
+	absHistoricalPopulationPath = "/statistics/people/population/historical-population/2021/HPDC2.xlsx"
+	rbaCPIPath                  = "/statistics/tables/csv/g1-data.csv"
+	rbaCPITitle                 = "Consumer price index"
+	oecdCountry                 = "AUS"
 )
 
 // Output is the rendered CSV set for the published data files.
@@ -64,8 +63,8 @@ func Fetch(ctx context.Context) (*Output, error) {
 	if err != nil {
 		return nil, err
 	}
-	f := newFetcher()
-	if err := f.loadAll(ctx); err != nil {
+	f, err := loadAll(ctx)
+	if err != nil {
 		return nil, err
 	}
 	res, err := build(jst, f)
@@ -116,10 +115,8 @@ func (a annual) growth(y int) (float64, bool) {
 }
 
 type fetcher struct {
-	client *http.Client
-
 	gdp   annual // nominal GDP, $ million, calendar year
-	pop   annual // estimated resident population, thousands, June
+	pop   annual // estimated resident population, thousands
 	share annual // adults 20+ as a share of population
 	hist  annual // historical adult share, 1901-2021
 	dwell annual // mean residential dwelling price, dollars, calendar year
@@ -128,140 +125,33 @@ type fetcher struct {
 	cpi   annual // RBA consumer price index
 }
 
-func newFetcher() *fetcher {
-	return &fetcher{client: &http.Client{Timeout: 90 * time.Second}}
+type point struct {
+	date  time.Time
+	value float64
 }
 
-func (f *fetcher) loadAll(ctx context.Context) error {
-	tasks := []struct {
-		name string
-		run  func(context.Context) error
-	}{
-		{"abs gdp", func(ctx context.Context) error {
-			v, err := f.absGDP(ctx)
-			f.gdp = v
-			return err
-		}},
-		{"abs population", func(ctx context.Context) error {
-			pop, share, err := f.absPopulation(ctx)
-			f.pop, f.share = pop, share
-			return err
-		}},
-		{"abs historical population", func(ctx context.Context) error {
-			v, err := f.absHistoricalShare(ctx)
-			f.hist = v
-			return err
-		}},
-		{"abs dwellings", func(ctx context.Context) error {
-			v, err := f.absDwellings(ctx)
-			f.dwell = v
-			return err
-		}},
-		{"oecd hpi", func(ctx context.Context) error {
-			v, err := f.oecd(ctx, oecdHPI)
-			f.hpi = v
-			return err
-		}},
-		{"oecd rpi", func(ctx context.Context) error {
-			v, err := f.oecd(ctx, oecdRPI)
-			f.rpi = v
-			return err
-		}},
-		{"rba cpi", func(ctx context.Context) error {
-			v, err := f.rbaCPI(ctx)
-			f.cpi = v
-			return err
-		}},
+func oecdPoints(points []oecd.Point) []point {
+	out := make([]point, len(points))
+	for i, p := range points {
+		out[i] = point{date: p.Date, value: p.Value}
 	}
-
-	errs := make([]error, len(tasks))
-	var wg sync.WaitGroup
-	for i, task := range tasks {
-		wg.Add(1)
-		go func(i int, task struct {
-			name string
-			run  func(context.Context) error
-		}) {
-			defer wg.Done()
-			if err := task.run(ctx); err != nil {
-				errs[i] = fmt.Errorf("%s: %w", task.name, err)
-			}
-		}(i, task)
-	}
-	wg.Wait()
-	for _, err := range errs {
-		if err != nil {
-			return err
-		}
-	}
-	return nil
+	return out
 }
 
-func (f *fetcher) get(ctx context.Context, url string) ([]byte, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
-	if err != nil {
-		return nil, err
+func rbaPoints(points []rba.Point) []point {
+	out := make([]point, len(points))
+	for i, p := range points {
+		out[i] = point{date: p.Date, value: p.Value}
 	}
-	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; shanehull.com research build)")
-	resp, err := f.client.Do(req)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("%s: status %d", url, resp.StatusCode)
-	}
-	return io.ReadAll(resp.Body)
+	return out
 }
 
-// sdmx is the subset of the SDMX-JSON data message this build needs.
-type sdmx struct {
-	Data struct {
-		DataSets []struct {
-			Series map[string]struct {
-				Observations map[string][]float64 `json:"observations"`
-			} `json:"series"`
-		} `json:"dataSets"`
-		Structure struct {
-			Dimensions struct {
-				Series      []sdmxDim `json:"series"`
-				Observation []sdmxDim `json:"observation"`
-			} `json:"dimensions"`
-		} `json:"structure"`
-	} `json:"data"`
-}
-
-type sdmxDim struct {
-	ID     string `json:"id"`
-	Values []struct {
-		ID   string `json:"id"`
-		Name string `json:"name"`
-	} `json:"values"`
-}
-
-func parseSDMX(body []byte) (*sdmx, error) {
-	var d sdmx
-	if err := json.Unmarshal(body, &d); err != nil {
-		return nil, err
-	}
-	if len(d.Data.DataSets) == 0 {
-		return nil, fmt.Errorf("no data sets")
-	}
-	return &d, nil
-}
-
-// calendarYear turns a quarterly flow series into calendar years. A year with
-// four quarters is the mean times four; a partial year is annualised the same
-// way. Levels and indices use calendarYearMean instead.
-func calendarYear(q map[string]float64, minQuarters int) annual {
+func annualFlow(points []point, minQuarters int) annual {
 	sum := map[int]float64{}
 	n := map[int]int{}
-	for p, v := range q {
-		y, err := strconv.Atoi(p[:4])
-		if err != nil {
-			continue
-		}
-		sum[y] += v
+	for _, p := range points {
+		y := p.date.Year()
+		sum[y] += p.value
 		n[y]++
 	}
 	out := annual{}
@@ -273,17 +163,12 @@ func calendarYear(q map[string]float64, minQuarters int) annual {
 	return out
 }
 
-// calendarYearMean turns a quarterly level or index into calendar years by
-// averaging the observations within each year.
-func calendarYearMean(q map[string]float64, minQuarters int) annual {
+func annualMean(points []point, minQuarters int) annual {
 	sum := map[int]float64{}
 	n := map[int]int{}
-	for p, v := range q {
-		y, err := strconv.Atoi(p[:4])
-		if err != nil {
-			continue
-		}
-		sum[y] += v
+	for _, p := range points {
+		y := p.date.Year()
+		sum[y] += p.value
 		n[y]++
 	}
 	out := annual{}
@@ -295,127 +180,110 @@ func calendarYearMean(q map[string]float64, minQuarters int) annual {
 	return out
 }
 
-func (f *fetcher) absGDP(ctx context.Context) (annual, error) {
-	body, err := f.get(ctx, absANA)
-	if err != nil {
-		return nil, err
-	}
-	d, err := parseSDMX(body)
-	if err != nil {
-		return nil, err
-	}
-	periods := d.Data.Structure.Dimensions.Observation[0].Values
-	q := map[string]float64{}
-	for _, s := range d.Data.DataSets[0].Series {
-		for i, obs := range s.Observations {
-			idx, err := strconv.Atoi(i)
-			if err != nil || len(obs) == 0 {
-				continue
-			}
-			q[periods[idx].ID] = obs[0]
+func annualPopulation(total, share []point) (annual, annual) {
+	rank := func(m time.Month) int {
+		switch m {
+		case time.April:
+			return 4
+		case time.October:
+			return 3
+		case time.July:
+			return 2
+		case time.January:
+			return 1
+		default:
+			return 0
 		}
 	}
-	return calendarYear(q, 3), nil
+	choose := func(points []point) map[int]point {
+		chosen := map[int]point{}
+		for _, p := range points {
+			y := p.date.Year()
+			if old, ok := chosen[y]; !ok || rank(p.date.Month()) > rank(old.date.Month()) {
+				chosen[y] = p
+			}
+		}
+		return chosen
+	}
+	totalByYear := choose(total)
+	shareByYear := choose(share)
+	pop := annual{}
+	outShare := annual{}
+	for y, p := range totalByYear {
+		pop[y] = p.value / 1000 // thousands
+		if s, ok := shareByYear[y]; ok {
+			outShare[y] = s.value
+		}
+	}
+	return pop, outShare
 }
 
-func (f *fetcher) absPopulation(ctx context.Context) (annual, annual, error) {
-	body, err := f.get(ctx, absERP)
+func absSeriesPoints(series abs.Series) []point {
+	out := make([]point, len(series.Observations))
+	for i, p := range series.Observations {
+		out[i] = point{date: p.Date, value: p.Value}
+	}
+	return out
+}
+
+func fetchABSGDP(ctx context.Context, client *abs.Client) (annual, error) {
+	table, err := client.FetchTable(ctx, absGDPPath)
+	if err != nil {
+		return nil, err
+	}
+	if len(table.Series) == 0 {
+		return nil, fmt.Errorf("no ABS GDP series")
+	}
+	return annualFlow(absSeriesPoints(table.Series[0]), 3), nil
+}
+
+func fetchABSPopulation(ctx context.Context, client *abs.Client) (annual, annual, error) {
+	table, err := client.FetchTable(ctx, absPopulationPath)
 	if err != nil {
 		return nil, nil, err
-	}
-	d, err := parseSDMX(body)
-	if err != nil {
-		return nil, nil, err
-	}
-	dims := d.Data.Structure.Dimensions.Series
-	ageDim, sexDim := -1, -1
-	for i, dim := range dims {
-		switch dim.ID {
-		case "AGE":
-			ageDim = i
-		case "SEX":
-			sexDim = i
-		}
-	}
-	if ageDim < 0 || sexDim < 0 {
-		return nil, nil, fmt.Errorf("unexpected dimensions")
 	}
 	bands := map[string]bool{
 		"A20": true, "A25": true, "A30": true, "A35": true, "A40": true, "A45": true,
 		"A50": true, "A55": true, "A60": true, "A65": true, "A70": true, "A75": true,
 		"A80": true, "8599": true,
 	}
-	periods := d.Data.Structure.Dimensions.Observation[0].Values
-	qAdult := map[string]float64{}
-	qTotal := map[string]float64{}
-	for key, s := range d.Data.DataSets[0].Series {
-		parts := strings.Split(key, ":")
-		if len(parts) <= ageDim {
+	totals := map[time.Time]float64{}
+	adults := map[time.Time]float64{}
+	for _, series := range table.Series {
+		age := series.Dimensions["AGE"]
+		if age != "TOT" && !bands[age] {
 			continue
 		}
-		ai, err := strconv.Atoi(parts[ageDim])
-		if err != nil || ai >= len(dims[ageDim].Values) {
-			continue
-		}
-		age := dims[ageDim].Values[ai].ID
-		for i, obs := range s.Observations {
-			idx, err := strconv.Atoi(i)
-			if err != nil || len(obs) == 0 {
-				continue
-			}
-			p := periods[idx].ID
-			switch {
-			case age == "TOT":
-				qTotal[p] = obs[0]
-			case bands[age]:
-				qAdult[p] += obs[0]
+		for _, p := range series.Observations {
+			if age == "TOT" {
+				totals[p.Date] = p.Value
+			} else {
+				adults[p.Date] += p.Value
 			}
 		}
 	}
-	// ERP is quarterly population; take the June quarter as the year's level,
-	// or the latest available quarter for an incomplete year.
-	years := map[int]bool{}
-	for p := range qTotal {
-		if len(p) < 4 {
-			continue
-		}
-		if y, err := strconv.Atoi(p[:4]); err == nil {
-			years[y] = true
+	var total, share []point
+	for date, v := range totals {
+		total = append(total, point{date: date, value: v})
+		if v > 0 {
+			share = append(share, point{date: date, value: adults[date] / v})
 		}
 	}
-	pop := annual{}
-	share := annual{}
-	for y := range years {
-		for _, p := range []string{
-			fmt.Sprintf("%d-Q2", y),
-			fmt.Sprintf("%d-Q4", y),
-			fmt.Sprintf("%d-Q3", y),
-			fmt.Sprintf("%d-Q1", y),
-		} {
-			total, ok := qTotal[p]
-			if !ok || total == 0 {
-				continue
-			}
-			pop[y] = total / 1000.0 // thousands
-			share[y] = qAdult[p] / total
-			break
-		}
+	if len(total) == 0 || len(share) == 0 {
+		return nil, nil, fmt.Errorf("no ABS population observations")
 	}
-	return pop, share, nil
+	pop, outShare := annualPopulation(total, share)
+	return pop, outShare, nil
 }
 
-func (f *fetcher) absHistoricalShare(ctx context.Context) (annual, error) {
-	body, err := f.get(ctx, absHistPop)
-	if err != nil {
-		return nil, err
-	}
-	sheets, err := xlsx.Read(body)
+func fetchABSHistoricalAdultShare(ctx context.Context, client *abs.Client) (annual, error) {
+	sheets, err := client.FetchWorkbook(ctx, absHistoricalPopulationPath)
 	if err != nil {
 		return nil, err
 	}
 	rows, ok := sheets["Table 1"]
 	if !ok {
-		return nil, fmt.Errorf("table 1 not found")
+		return nil, fmt.Errorf("historical population Table 1 missing")
 	}
 	header := -1
 	for i, r := range rows {
@@ -426,7 +294,7 @@ func (f *fetcher) absHistoricalShare(ctx context.Context) (annual, error) {
 		}
 	}
 	if header < 0 {
-		return nil, fmt.Errorf("header row not found")
+		return nil, fmt.Errorf("historical population header not found")
 	}
 	yearCol := map[int]int{}
 	for col, cell := range rows[header] {
@@ -436,7 +304,7 @@ func (f *fetcher) absHistoricalShare(ctx context.Context) (annual, error) {
 		}
 	}
 	if len(yearCol) < 10 {
-		return nil, fmt.Errorf("unexpected year columns: %d", len(yearCol))
+		return nil, fmt.Errorf("historical population year columns missing")
 	}
 	bands := map[string]bool{
 		"20-24": true, "25-29": true, "30-34": true, "35-39": true, "40-44": true,
@@ -454,7 +322,8 @@ func (f *fetcher) absHistoricalShare(ctx context.Context) (annual, error) {
 			if col >= len(r) {
 				continue
 			}
-			v, err := strconv.ParseFloat(strings.TrimSpace(r[col]), 64)
+			raw := strings.ReplaceAll(strings.TrimSpace(r[col]), ",", "")
+			v, err := strconv.ParseFloat(raw, 64)
 			if err != nil {
 				continue
 			}
@@ -466,150 +335,141 @@ func (f *fetcher) absHistoricalShare(ctx context.Context) (annual, error) {
 			}
 		}
 	}
-	share := annual{}
+	out := annual{}
 	for y, a := range adult {
 		if total[y] > 0 {
-			share[y] = a / total[y]
+			out[y] = a / total[y]
 		}
 	}
-	if len(share) < 50 {
-		return nil, fmt.Errorf("too few historical share observations: %d", len(share))
-	}
-	return share, nil
-}
-
-func (f *fetcher) absDwellings(ctx context.Context) (annual, error) {
-	body, err := f.get(ctx, absDwell)
-	if err != nil {
-		return nil, err
-	}
-	d, err := parseSDMX(body)
-	if err != nil {
-		return nil, err
-	}
-	dims := d.Data.Structure.Dimensions.Series
-	measureDim, regionDim := -1, -1
-	for i, dim := range dims {
-		switch dim.ID {
-		case "MEASURE":
-			measureDim = i
-		case "REGION":
-			regionDim = i
-		}
-	}
-	if measureDim < 0 || regionDim < 0 {
-		return nil, fmt.Errorf("unexpected dimensions")
-	}
-	periods := d.Data.Structure.Dimensions.Observation[0].Values
-	q := map[string]float64{}
-	for key, s := range d.Data.DataSets[0].Series {
-		parts := strings.Split(key, ":")
-		if len(parts) <= measureDim || len(parts) <= regionDim {
-			continue
-		}
-		mi, err1 := strconv.Atoi(parts[measureDim])
-		ri, err2 := strconv.Atoi(parts[regionDim])
-		if err1 != nil || err2 != nil {
-			continue
-		}
-		// MEASURE 5 is the mean price of residential dwellings, REGION AUS.
-		if dims[measureDim].Values[mi].ID != "5" || dims[regionDim].Values[ri].ID != "AUS" {
-			continue
-		}
-		for i, obs := range s.Observations {
-			idx, err := strconv.Atoi(i)
-			if err != nil || len(obs) == 0 {
-				continue
-			}
-			q[periods[idx].ID] = obs[0] * 1000 // $'000 to dollars
-		}
-	}
-	if len(q) == 0 {
-		return nil, fmt.Errorf("mean dwelling price not found")
-	}
-	return calendarYearMean(q, 4), nil
-}
-
-func (f *fetcher) oecd(ctx context.Context, url string) (annual, error) {
-	body, err := f.get(ctx, url)
-	if err != nil {
-		return nil, err
-	}
-	r := csv.NewReader(strings.NewReader(string(body)))
-	r.FieldsPerRecord = -1
-	records, err := r.ReadAll()
-	if err != nil {
-		return nil, err
-	}
-	if len(records) < 2 {
-		return nil, fmt.Errorf("no rows")
-	}
-	periodCol, valueCol := -1, -1
-	for i, h := range records[0] {
-		switch strings.TrimSpace(h) {
-		case "TIME_PERIOD":
-			periodCol = i
-		case "OBS_VALUE":
-			valueCol = i
-		}
-	}
-	if periodCol < 0 || valueCol < 0 {
-		return nil, fmt.Errorf("unexpected header")
-	}
-	sum := map[int]float64{}
-	n := map[int]int{}
-	for _, rec := range records[1:] {
-		if periodCol >= len(rec) || valueCol >= len(rec) {
-			continue
-		}
-		v, err := strconv.ParseFloat(strings.TrimSpace(rec[valueCol]), 64)
-		if err != nil {
-			continue
-		}
-		y, err := strconv.Atoi(strings.TrimSpace(rec[periodCol])[:4])
-		if err != nil {
-			continue
-		}
-		sum[y] += v
-		n[y]++
-	}
-	out := annual{}
-	for y, c := range n {
-		out[y] = sum[y] / float64(c)
+	if len(out) < 50 {
+		return nil, fmt.Errorf("too few historical share observations: %d", len(out))
 	}
 	return out, nil
 }
 
-func (f *fetcher) rbaCPI(ctx context.Context) (annual, error) {
-	body, err := f.get(ctx, rbaCPI)
+func fetchABSDwellings(ctx context.Context, client *abs.Client) (annual, error) {
+	table, err := client.FetchTable(ctx, absDwellingsPath)
 	if err != nil {
 		return nil, err
 	}
-	r := csv.NewReader(strings.NewReader(strings.TrimPrefix(string(body), "\ufeff")))
-	r.FieldsPerRecord = -1
-	records, err := r.ReadAll()
+	var points []point
+	for _, series := range table.Series {
+		// MEASURE 5 is the mean price of residential dwellings, REGION AUS.
+		if series.Dimensions["MEASURE"] != "5" || series.Dimensions["REGION"] != "AUS" {
+			continue
+		}
+		for _, p := range series.Observations {
+			points = append(points, point{date: p.Date, value: p.Value * 1000}) // $'000 to dollars
+		}
+	}
+	if len(points) == 0 {
+		return nil, fmt.Errorf("no ABS dwelling price observations")
+	}
+	return annualMean(points, 4), nil
+}
+
+func fetchOECDAnnual(ctx context.Context, client *oecd.Client, measure string) (annual, error) {
+	points, err := client.FetchMeasure(ctx, oecdCountry, measure)
 	if err != nil {
 		return nil, err
 	}
-	q := map[string]float64{}
-	for _, rec := range records {
-		if len(rec) < 2 {
-			continue
-		}
-		t, err := time.Parse("02/01/2006", strings.TrimSpace(rec[0]))
-		if err != nil {
-			continue
-		}
-		v, err := strconv.ParseFloat(strings.TrimSpace(rec[1]), 64)
-		if err != nil {
-			continue
-		}
-		q[fmt.Sprintf("%d-Q%d", t.Year(), (int(t.Month())-1)/3+1)] = v
+	return annualMean(oecdPoints(points), 3), nil
+}
+
+func fetchRBACPI(ctx context.Context, client *rba.Client) (annual, error) {
+	points, err := client.FetchColumn(ctx, rbaCPIPath, rbaCPITitle)
+	if err != nil {
+		return nil, err
 	}
-	if len(q) < 100 {
-		return nil, fmt.Errorf("too few CPI observations: %d", len(q))
+	return annualMean(rbaPoints(points), 3), nil
+}
+
+func loadAll(ctx context.Context) (*fetcher, error) {
+	absClient := abs.New()
+	oecdClient := oecd.New()
+	rbaClient := rba.New()
+	f := &fetcher{}
+
+	tasks := []struct {
+		name string
+		run  func() error
+	}{
+		{"abs gdp", func() error {
+			v, err := fetchABSGDP(ctx, absClient)
+			if err != nil {
+				return err
+			}
+			f.gdp = v
+			return nil
+		}},
+		{"abs population", func() error {
+			pop, share, err := fetchABSPopulation(ctx, absClient)
+			if err != nil {
+				return err
+			}
+			f.pop, f.share = pop, share
+			return nil
+		}},
+		{"abs historical population", func() error {
+			v, err := fetchABSHistoricalAdultShare(ctx, absClient)
+			if err != nil {
+				return err
+			}
+			f.hist = v
+			return nil
+		}},
+		{"abs dwellings", func() error {
+			v, err := fetchABSDwellings(ctx, absClient)
+			if err != nil {
+				return err
+			}
+			f.dwell = v
+			return nil
+		}},
+		{"oecd hpi", func() error {
+			v, err := fetchOECDAnnual(ctx, oecdClient, "HPI")
+			if err != nil {
+				return err
+			}
+			f.hpi = v
+			return nil
+		}},
+		{"oecd rpi", func() error {
+			v, err := fetchOECDAnnual(ctx, oecdClient, "RPI")
+			if err != nil {
+				return err
+			}
+			f.rpi = v
+			return nil
+		}},
+		{"rba cpi", func() error {
+			v, err := fetchRBACPI(ctx, rbaClient)
+			if err != nil {
+				return err
+			}
+			f.cpi = v
+			return nil
+		}},
 	}
-	return calendarYearMean(q, 3), nil
+
+	errs := make([]error, len(tasks))
+	var wg sync.WaitGroup
+	for i := range tasks {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			if err := tasks[i].run(); err != nil {
+				errs[i] = fmt.Errorf("%s: %w", tasks[i].name, err)
+			}
+		}(i)
+	}
+	wg.Wait()
+	for _, err := range errs {
+		if err != nil {
+			return nil, err
+		}
+	}
+	return f, nil
 }
 
 // --------------------------------------------------------------------- build

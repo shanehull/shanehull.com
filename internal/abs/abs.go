@@ -154,6 +154,94 @@ func (c *Client) FetchPopulation(ctx context.Context) ([]Point, error) {
 	return points, nil
 }
 
+// Table is an ABS SDMX table with its series dimensions and observations.
+type Table struct {
+	Dimensions []string
+	Series     []Series
+}
+
+// Series is one series in a Table, with its dimension values and points.
+type Series struct {
+	Dimensions   map[string]string
+	Observations []Point
+}
+
+// FetchTable fetches an ABS SDMX-JSON path relative to the API root.
+func (c *Client) FetchTable(ctx context.Context, path string) (*Table, error) {
+	body, err := c.get(ctx, c.apiURL+path, "application/vnd.sdmx.data+json")
+	if err != nil {
+		return nil, err
+	}
+	resp, err := parseSDMXResponse(body)
+	if err != nil {
+		return nil, err
+	}
+	seriesDims := resp.Data.Structure.Dimensions.Series
+	periods := resp.Data.Structure.Dimensions.Observation[0].Values
+	table := &Table{Dimensions: make([]string, len(seriesDims))}
+	for i, d := range seriesDims {
+		table.Dimensions[i] = d.ID
+	}
+	for key, s := range resp.Data.DataSets[0].Series {
+		parts := strings.Split(key, ":")
+		dims := map[string]string{}
+		for i, d := range seriesDims {
+			if i >= len(parts) {
+				continue
+			}
+			idx, err := strconv.Atoi(parts[i])
+			if err != nil || idx >= len(d.Values) {
+				continue
+			}
+			dims[d.ID] = d.Values[idx].ID
+		}
+		var points []Point
+		for obsKey, tuple := range s.Observations {
+			idx, err := strconv.Atoi(obsKey)
+			if err != nil || idx >= len(periods) || len(tuple) == 0 {
+				continue
+			}
+			v, err := parseNumber(tuple[0])
+			if err != nil {
+				continue
+			}
+			t, err := parsePeriod(periods[idx].ID)
+			if err != nil {
+				continue
+			}
+			points = append(points, Point{Date: t, Value: v})
+		}
+		sort.Slice(points, func(i, j int) bool { return points[i].Date.Before(points[j].Date) })
+		table.Series = append(table.Series, Series{Dimensions: dims, Observations: points})
+	}
+	if len(table.Series) == 0 {
+		return nil, fmt.Errorf("empty SDMX table")
+	}
+	sort.Slice(table.Series, func(i, j int) bool {
+		for _, dim := range table.Dimensions {
+			if table.Series[i].Dimensions[dim] != table.Series[j].Dimensions[dim] {
+				return table.Series[i].Dimensions[dim] < table.Series[j].Dimensions[dim]
+			}
+		}
+		return false
+	})
+	return table, nil
+}
+
+// FetchWorkbook fetches an ABS XLSX path relative to the publication site and
+// returns its sheets as rows of cells.
+func (c *Client) FetchWorkbook(ctx context.Context, path string) (map[string][][]string, error) {
+	body, err := c.get(ctx, c.siteURL+path, xlsxMIME)
+	if err != nil {
+		return nil, err
+	}
+	sheets, err := xlsx.Read(body)
+	if err != nil {
+		return nil, fmt.Errorf("read ABS workbook: %w", err)
+	}
+	return sheets, nil
+}
+
 func (c *Client) get(ctx context.Context, endpoint, accept string) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
@@ -180,8 +268,9 @@ func (c *Client) get(ctx context.Context, endpoint, accept string) ([]byte, erro
 	return body, nil
 }
 
-// sdmxDimension is a dimension with its ordered value ids.
+// sdmxDimension is a dimension with its id and ordered value ids.
 type sdmxDimension struct {
+	ID     string `json:"id"`
 	Values []struct {
 		ID string `json:"id"`
 	} `json:"values"`
@@ -191,6 +280,7 @@ type sdmxResponse struct {
 	Data struct {
 		Structure struct {
 			Dimensions struct {
+				Series      []sdmxDimension `json:"series"`
 				Observation []sdmxDimension `json:"observation"`
 			} `json:"dimensions"`
 		} `json:"structure"`
@@ -205,9 +295,7 @@ type sdmxResponse struct {
 	} `json:"errors"`
 }
 
-// parseSDMX reads ABS SDMX-JSON observations keyed by period. Each observation
-// value is the first element of its tuple.
-func parseSDMX(raw []byte) (map[string]float64, error) {
+func parseSDMXResponse(raw []byte) (*sdmxResponse, error) {
 	var resp sdmxResponse
 	if err := json.Unmarshal(raw, &resp); err != nil {
 		return nil, fmt.Errorf("decode SDMX: %w", err)
@@ -217,6 +305,16 @@ func parseSDMX(raw []byte) (map[string]float64, error) {
 	}
 	if len(resp.Data.DataSets) == 0 || len(resp.Data.Structure.Dimensions.Observation) == 0 {
 		return nil, fmt.Errorf("empty SDMX response")
+	}
+	return &resp, nil
+}
+
+// parseSDMX reads ABS SDMX-JSON observations keyed by period. Each observation
+// value is the first element of its tuple.
+func parseSDMX(raw []byte) (map[string]float64, error) {
+	resp, err := parseSDMXResponse(raw)
+	if err != nil {
+		return nil, err
 	}
 
 	var periods []string

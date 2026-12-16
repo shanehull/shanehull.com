@@ -58,16 +58,18 @@ func New(opts ...Option) *Client {
 // FetchHousePriceIndex returns the nominal house price index for a country
 // (2015 = 100), quarterly and oldest first.
 func (c *Client) FetchHousePriceIndex(ctx context.Context, country string) ([]Point, error) {
-	return c.fetchMeasure(ctx, country, "HPI")
+	return c.FetchMeasure(ctx, country, "HPI")
 }
 
 // FetchPriceToRent returns the nominal house price to rent ratio for a country
 // (2015 = 100), quarterly and oldest first.
 func (c *Client) FetchPriceToRent(ctx context.Context, country string) ([]Point, error) {
-	return c.fetchMeasure(ctx, country, "HPI_RPI")
+	return c.FetchMeasure(ctx, country, "HPI_RPI")
 }
 
-func (c *Client) fetchMeasure(ctx context.Context, country, measure string) ([]Point, error) {
+// FetchMeasure returns one measure from the Analytical house price indicators
+// table for a country, quarterly and oldest first.
+func (c *Client) FetchMeasure(ctx context.Context, country, measure string) ([]Point, error) {
 	endpoint := c.baseURL + "/OECD.ECO.MPD,DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES,1.0/" +
 		url.PathEscape(country) + ".Q." + measure + ".?format=csvfile"
 

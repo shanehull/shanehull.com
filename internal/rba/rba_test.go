@@ -1,6 +1,9 @@
 package rba
 
 import (
+	"context"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 )
 
@@ -49,5 +52,23 @@ func TestSumSeries(t *testing.T) {
 	}
 	if got[0].Value != 15 || got[1].Value != 17 {
 		t.Fatalf("unexpected sums: %+v", got)
+	}
+}
+
+func TestFetchColumn(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/d2-data.csv" {
+			t.Fatalf("unexpected path: %s", r.URL.Path)
+		}
+		_, _ = w.Write([]byte(d2Fixture))
+	}))
+	defer server.Close()
+
+	points, err := New(WithBaseURL(server.URL)).FetchColumn(context.Background(), "/d2-data.csv", "Credit; Owner-occupier housing")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(points) != 2 || points[1].Value != 11 {
+		t.Fatalf("unexpected points: %+v", points)
 	}
 }
