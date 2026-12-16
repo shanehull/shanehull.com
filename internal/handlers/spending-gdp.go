@@ -24,8 +24,10 @@ import (
 // published for this indicator.
 
 const (
-	spendIndicator = "GC.XPN.TOTL.GD.ZS"
-	spendTTL       = 24 * time.Hour
+	spendIndicator     = "GC.XPN.TOTL.GD.ZS"
+	spendTTL           = 24 * time.Hour
+	spendFetchTimeout  = 15 * time.Second
+	spendFetchAttempts = 2
 )
 
 var spendingCache = cache.New()
@@ -67,13 +69,22 @@ func getSpendingMatrix(ctx context.Context, rangeParam string) ([]string, map[st
 	}
 
 	rangeStart := charts.CalculateRangeStart(rangeParam)
-	client := wb.New()
+	client := wb.New(wb.WithHTTPClient(&http.Client{Timeout: spendFetchTimeout}))
 
 	// Fetch every country concurrently; World Bank latency dominates the cold
-	// load, so parallel round trips shrink it to roughly one call.
+	// load, so parallel round trips shrink it to roughly one call. A request
+	// that stalls is retried once rather than holding the chart.
 	seriesByCode, fetchErrs := fetchAll(len(spendCountries), func(i int) ([]wb.Point, error) {
 		def := spendCountries[i]
-		return client.FetchIndicator(ctx, def.WBISO, spendIndicator)
+		var points []wb.Point
+		var err error
+		for attempt := 0; attempt < spendFetchAttempts; attempt++ {
+			points, err = client.FetchIndicator(ctx, def.WBISO, spendIndicator)
+			if err == nil {
+				return points, nil
+			}
+		}
+		return nil, err
 	})
 
 	countrySeries := make(map[string]map[string]float64, len(spendCountries))
@@ -81,7 +92,7 @@ func getSpendingMatrix(ctx context.Context, rangeParam string) ([]string, map[st
 
 	for i, def := range spendCountries {
 		if fetchErrs[i] != nil {
-			log.Print("failed to fetch spending for", def.Name, ":", fetchErrs[i])
+			log.Print("failed to fetch spending for ", def.Name, ": ", fetchErrs[i])
 			continue
 		}
 
