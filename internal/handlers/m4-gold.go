@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"bytes"
+	"context"
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
@@ -52,7 +53,7 @@ type goldPricePoint struct {
 // GC=F tail extends past the last embedded month, scaled so levels stay
 // continuous. If the live tail is unavailable the embedded history is used
 // alone. Cached for 24 hours.
-func loadGoldPriceSeries() ([]goldPricePoint, error) {
+func loadGoldPriceSeries(ctx context.Context) ([]goldPricePoint, error) {
 	if cached, found := goldPriceCache.Get(goldPriceKey); found {
 		return cached.([]goldPricePoint), nil
 	}
@@ -68,7 +69,7 @@ func loadGoldPriceSeries() ([]goldPricePoint, error) {
 		history[p.Date.Format("2006-01")] = p.Price
 	}
 
-	live, err := yahoo.New().FetchMonthly("GC=F")
+	live, err := yahoo.New().FetchMonthly(ctx, "GC=F")
 	if err != nil {
 		log.Print("failed to fetch live gold price tail, using embedded history:", err)
 		goldPriceCache.Set(goldPriceKey, points, m4GoldTTL)
@@ -164,12 +165,12 @@ func mergeM4Gold(m4 []cfs.Point, gold []goldPricePoint) []m4GoldPoint {
 }
 
 // fetchM4Index returns the monthly CFS Divisia M4 index, cached for 24 hours.
-func fetchM4Index() ([]cfs.Point, error) {
+func fetchM4Index(ctx context.Context) ([]cfs.Point, error) {
 	if cached, found := m4GoldCache.Get(m4IndexKey); found {
 		return cached.([]cfs.Point), nil
 	}
 
-	points, err := cfs.New().FetchM4Index()
+	points, err := cfs.New().FetchM4Index(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("failed to fetch Divisia M4: %w", err)
 	}
@@ -178,15 +179,15 @@ func fetchM4Index() ([]cfs.Point, error) {
 	return points, nil
 }
 
-func getM4Gold(rangeParam string) ([]templates.LineChartData, error) {
+func getM4Gold(ctx context.Context, rangeParam string) ([]templates.LineChartData, error) {
 	cacheKey := "m4-gold:" + rangeParam
 	if cached, found := m4GoldCache.Get(cacheKey); found {
 		return cached.([]templates.LineChartData), nil
 	}
 
 	gold, m4, err := fetchTwo(
-		func() ([]goldPricePoint, error) { return loadGoldPriceSeries() },
-		func() ([]cfs.Point, error) { return fetchM4Index() },
+		func() ([]goldPricePoint, error) { return loadGoldPriceSeries(ctx) },
+		func() ([]cfs.Point, error) { return fetchM4Index(ctx) },
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load chart sources: %w", err)
@@ -230,7 +231,7 @@ func M4GoldHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rangeParam := requestM4Range(r)
-	chartData, err := getM4Gold(rangeParam)
+	chartData, err := getM4Gold(r.Context(), rangeParam)
 	if err != nil {
 		log.Print("failed to get m4-gold data:", err)
 		renderError(w, "Unable to load chart data. Please try again later.")
@@ -294,7 +295,7 @@ func M4GoldDataHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rangeParam := requestM4Range(r)
-	chartData, err := getM4Gold(rangeParam)
+	chartData, err := getM4Gold(r.Context(), rangeParam)
 	if err != nil {
 		log.Print("failed to get m4-gold data:", err)
 		http.Error(w, "Unable to load chart data. Please try again later.", http.StatusInternalServerError)
@@ -316,7 +317,7 @@ func M4GoldCSVHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rangeParam := requestM4Range(r)
-	chartData, err := getM4Gold(rangeParam)
+	chartData, err := getM4Gold(r.Context(), rangeParam)
 	if err != nil {
 		log.Print("failed to get m4-gold data:", err)
 		http.Error(w, "Unable to load chart data. Please try again later.", http.StatusInternalServerError)

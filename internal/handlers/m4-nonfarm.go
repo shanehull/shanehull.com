@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"bytes"
+	"context"
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
@@ -87,17 +88,18 @@ type m4NonfarmResult struct {
 	Excess  []*float64
 }
 
-func getM4Nonfarm(rangeParam string) (*m4NonfarmResult, error) {
+func getM4Nonfarm(ctx context.Context, rangeParam string) (*m4NonfarmResult, error) {
 	cacheKey := "m4-nonfarm:" + rangeParam
 	if cached, found := m4NonfarmCache.Get(cacheKey); found {
 		return cached.(*m4NonfarmResult), nil
 	}
 
 	opts := &fred.FetchOptions{Frequency: "q", Units: "lin"}
+	fredClient := fred.New()
 	m4, prod, err := fetchTwo(
-		func() ([]cfs.Point, error) { return fetchM4Index() },
+		func() ([]cfs.Point, error) { return fetchM4Index(ctx) },
 		func() ([]fred.DataPoint, error) {
-			data, err := fred.FetchSeries(productivityID, opts)
+			data, err := fredClient.FetchSeries(ctx, productivityID, opts)
 			if err != nil {
 				return nil, fmt.Errorf("failed to fetch %s: %w", productivityID, err)
 			}
@@ -149,7 +151,7 @@ func M4NonfarmHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rangeParam := requestM4NFRange(r)
-	result, err := getM4Nonfarm(rangeParam)
+	result, err := getM4Nonfarm(r.Context(), rangeParam)
 	if err != nil {
 		log.Print("failed to get m4-nonfarm data:", err)
 		renderError(w, "Unable to load chart data. Please try again later.")
@@ -219,7 +221,7 @@ func M4NonfarmDataHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rangeParam := requestM4NFRange(r)
-	result, err := getM4Nonfarm(rangeParam)
+	result, err := getM4Nonfarm(r.Context(), rangeParam)
 	if err != nil {
 		log.Print("failed to get m4-nonfarm data:", err)
 		http.Error(w, "Unable to load chart data. Please try again later.", http.StatusInternalServerError)
@@ -252,7 +254,7 @@ func M4NonfarmCSVHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rangeParam := requestM4NFRange(r)
-	result, err := getM4Nonfarm(rangeParam)
+	result, err := getM4Nonfarm(r.Context(), rangeParam)
 	if err != nil {
 		log.Print("failed to get m4-nonfarm data:", err)
 		http.Error(w, "Unable to load chart data. Please try again later.", http.StatusInternalServerError)

@@ -1,6 +1,7 @@
 package wb
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -23,7 +24,7 @@ func TestFetchIndicator(t *testing.T) {
 		_, _ = fmt.Fprintf(w, `[{"page":1,"total":66},%s]`, obsJSON)
 	}))
 
-	points, err := client.FetchIndicator("USA", "GC.XPN.TOTL.GD.ZS")
+	points, err := client.FetchIndicator(context.Background(), "USA", "GC.XPN.TOTL.GD.ZS")
 	if err != nil {
 		t.Fatalf("FetchIndicator: %v", err)
 	}
@@ -44,7 +45,7 @@ func TestFetchIndicatorEmpty(t *testing.T) {
 	client := newClient(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprint(w, `[{"page":1,"total":0},[]]`)
 	}))
-	if _, err := client.FetchIndicator("USA", "X"); err == nil {
+	if _, err := client.FetchIndicator(context.Background(), "USA", "X"); err == nil {
 		t.Error("expected error for empty observations")
 	}
 }
@@ -53,7 +54,7 @@ func TestFetchIndicatorNoRows(t *testing.T) {
 	client := newClient(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprint(w, `[{"page":1,"total":3},[{"date":"2020","value":null}]]`)
 	}))
-	if _, err := client.FetchIndicator("USA", "X"); err == nil {
+	if _, err := client.FetchIndicator(context.Background(), "USA", "X"); err == nil {
 		t.Error("expected error when every value is null")
 	}
 }
@@ -62,7 +63,7 @@ func TestFetchIndicatorBadStatus(t *testing.T) {
 	client := newClient(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "boom", http.StatusInternalServerError)
 	}))
-	if _, err := client.FetchIndicator("USA", "X"); err == nil {
+	if _, err := client.FetchIndicator(context.Background(), "USA", "X"); err == nil {
 		t.Error("expected error for non-200 status")
 	}
 }
@@ -71,7 +72,7 @@ func TestFetchIndicatorMalformed(t *testing.T) {
 	client := newClient(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprint(w, `not json`)
 	}))
-	if _, err := client.FetchIndicator("USA", "X"); err == nil {
+	if _, err := client.FetchIndicator(context.Background(), "USA", "X"); err == nil {
 		t.Error("expected parse error")
 	}
 }

@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"bytes"
+	"context"
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
@@ -23,7 +24,7 @@ const (
 
 var realRateCache = cache.New()
 
-func getOrFetchRealRateData(rangeParam string, showAverage bool) ([]templates.LineChartData, error) {
+func getOrFetchRealRateData(ctx context.Context, rangeParam string, showAverage bool) ([]templates.LineChartData, error) {
 	cacheKey := fmt.Sprintf("real-interest-rate:%s:%v", rangeParam, showAverage)
 
 	if cached, found := realRateCache.Get(cacheKey); found {
@@ -49,16 +50,17 @@ func getOrFetchRealRateData(rangeParam string, showAverage bool) ([]templates.Li
 		Units:            "lin",
 	}
 
+	fredClient := fred.New()
 	tbillData, cpiData, err := fetchTwo(
 		func() ([]fred.DataPoint, error) {
-			data, err := fred.FetchSeries(tbillID, opts)
+			data, err := fredClient.FetchSeries(ctx, tbillID, opts)
 			if err != nil {
 				return nil, fmt.Errorf("failed to fetch %s: %w", tbillID, err)
 			}
 			return data, nil
 		},
 		func() ([]fred.DataPoint, error) {
-			data, err := fred.FetchSeries(cpiID, cpiOpts)
+			data, err := fredClient.FetchSeries(ctx, cpiID, cpiOpts)
 			if err != nil {
 				return nil, fmt.Errorf("failed to fetch %s: %w", cpiID, err)
 			}
@@ -158,7 +160,7 @@ func RealInterestRateHandler(w http.ResponseWriter, r *http.Request) {
 
 	showAverage := r.URL.Query().Get("average") == "on"
 
-	chartData, err := getOrFetchRealRateData(rangeParam, showAverage)
+	chartData, err := getOrFetchRealRateData(r.Context(), rangeParam, showAverage)
 	if err != nil {
 		log.Print("failed to get chart data:", err)
 		renderError(w, "Unable to load chart data. Please try again later.")
@@ -239,7 +241,7 @@ func RealInterestRateCSVHandler(w http.ResponseWriter, r *http.Request) {
 
 	showAverage := r.URL.Query().Get("average") == "on"
 
-	chartData, err := getOrFetchRealRateData(rangeParam, showAverage)
+	chartData, err := getOrFetchRealRateData(r.Context(), rangeParam, showAverage)
 	if err != nil {
 		log.Print("failed to get chart data:", err)
 		http.Error(w, "Unable to load chart data. Please try again later.", http.StatusInternalServerError)
@@ -290,7 +292,7 @@ func RealInterestRateDataHandler(w http.ResponseWriter, r *http.Request) {
 
 	showAverage := r.URL.Query().Get("average") == "on"
 
-	chartData, err := getOrFetchRealRateData(rangeParam, showAverage)
+	chartData, err := getOrFetchRealRateData(r.Context(), rangeParam, showAverage)
 	if err != nil {
 		log.Print("failed to get chart data:", err)
 		http.Error(w, "Unable to load chart data. Please try again later.", http.StatusInternalServerError)

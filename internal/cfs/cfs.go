@@ -7,6 +7,7 @@ package cfs
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"encoding/xml"
 	"fmt"
 	"io"
@@ -51,7 +52,7 @@ func WithHTTPClient(client *http.Client) Option {
 func New(opts ...Option) *Client {
 	c := &Client{
 		baseURL:    defaultBaseURL,
-		httpClient: &http.Client{Timeout: 30 * time.Second},
+		httpClient: &http.Client{Timeout: 60 * time.Second},
 		userAgent:  userAgent,
 	}
 	for _, opt := range opts {
@@ -62,8 +63,8 @@ func New(opts ...Option) *Client {
 
 // FetchM4Index downloads the Divisia workbook and returns the monthly Divisia
 // M4 index (1967 = 100), oldest first.
-func (c *Client) FetchM4Index() ([]Point, error) {
-	req, err := http.NewRequest(http.MethodGet, c.baseURL+"/amfm/Divisia.xlsx", nil)
+func (c *Client) FetchM4Index(ctx context.Context) ([]Point, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+"/amfm/Divisia.xlsx", nil)
 	if err != nil {
 		return nil, fmt.Errorf("build CFS request: %w", err)
 	}

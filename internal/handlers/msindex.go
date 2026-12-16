@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"bytes"
+	"context"
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
@@ -25,7 +26,7 @@ const (
 var chartCache = cache.New()
 
 // getOrFetchChartData returns cached chart data or fetches and caches it
-func getOrFetchChartData(rangeParam string, showQuartiles bool) ([]templates.LineChartData, error) {
+func getOrFetchChartData(ctx context.Context, rangeParam string, showQuartiles bool) ([]templates.LineChartData, error) {
 	cacheKey := fmt.Sprintf("msindex:%s:%v", rangeParam, showQuartiles)
 
 	// Check cache
@@ -42,9 +43,10 @@ func getOrFetchChartData(rangeParam string, showQuartiles bool) ([]templates.Lin
 	equityOpts := *opts
 	networthOpts := *opts
 
+	fredClient := fred.New()
 	equityData, networthData, err := fetchTwo(
-		func() ([]fred.DataPoint, error) { return fred.FetchSeries(equityID, &equityOpts) },
-		func() ([]fred.DataPoint, error) { return fred.FetchSeries(networthID, &networthOpts) },
+		func() ([]fred.DataPoint, error) { return fredClient.FetchSeries(ctx, equityID, &equityOpts) },
+		func() ([]fred.DataPoint, error) { return fredClient.FetchSeries(ctx, networthID, &networthOpts) },
 	)
 	if err != nil {
 		return nil, err
@@ -149,7 +151,7 @@ func MSIndexCSVHandler(w http.ResponseWriter, r *http.Request) {
 
 	showQuartiles := r.URL.Query().Get("quartiles") == "on"
 
-	chartData, err := getOrFetchChartData(rangeParam, showQuartiles)
+	chartData, err := getOrFetchChartData(r.Context(), rangeParam, showQuartiles)
 	if err != nil {
 		log.Print("failed to get chart data:", err)
 		http.Error(w, "Unable to load chart data. Please try again later.", http.StatusInternalServerError)
@@ -200,7 +202,7 @@ func MSIndexDataHandler(w http.ResponseWriter, r *http.Request) {
 
 	showQuartiles := r.URL.Query().Get("quartiles") == "on"
 
-	chartData, err := getOrFetchChartData(rangeParam, showQuartiles)
+	chartData, err := getOrFetchChartData(r.Context(), rangeParam, showQuartiles)
 	if err != nil {
 		log.Print("failed to get chart data:", err)
 		http.Error(w, "Unable to load chart data. Please try again later.", http.StatusInternalServerError)
@@ -227,7 +229,7 @@ func MSIndexHandler(w http.ResponseWriter, r *http.Request) {
 
 	showQuartiles := r.URL.Query().Get("quartiles") == "on"
 
-	chartData, err := getOrFetchChartData(rangeParam, showQuartiles)
+	chartData, err := getOrFetchChartData(r.Context(), rangeParam, showQuartiles)
 	if err != nil {
 		log.Print("failed to get chart data:", err)
 		renderError(w, "Unable to load chart data. Please try again later.")

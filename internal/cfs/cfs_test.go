@@ -3,6 +3,7 @@ package cfs
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -97,7 +98,7 @@ func TestFetchM4Index(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	points, err := New(WithBaseURL(srv.URL)).FetchM4Index()
+	points, err := New(WithBaseURL(srv.URL)).FetchM4Index(context.Background())
 	if err != nil {
 		t.Fatalf("FetchM4Index: %v", err)
 	}
@@ -111,7 +112,7 @@ func TestFetchM4IndexBadStatus(t *testing.T) {
 		http.Error(w, "boom", http.StatusInternalServerError)
 	}))
 	defer srv.Close()
-	if _, err := New(WithBaseURL(srv.URL)).FetchM4Index(); err == nil {
+	if _, err := New(WithBaseURL(srv.URL)).FetchM4Index(context.Background()); err == nil {
 		t.Error("expected error for non-200 status")
 	}
 }
