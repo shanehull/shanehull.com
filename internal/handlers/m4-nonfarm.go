@@ -12,10 +12,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/shanehull/go-fred"
 	"github.com/shanehull/shanehull.com/internal/cache"
 	"github.com/shanehull/shanehull.com/internal/cfs"
 	"github.com/shanehull/shanehull.com/internal/charts"
-	"github.com/shanehull/shanehull.com/internal/fred"
 	"github.com/shanehull/shanehull.com/internal/templates"
 )
 
@@ -45,7 +45,7 @@ type m4NonfarmPoint struct {
 // rates would not equal compounding, so year-over-year is the honest yearly
 // measure and is smooth enough that a single covid quarter cannot flatten the
 // chart.
-func buildM4Nonfarm(m4 []cfs.Point, prod []fred.DataPoint) []m4NonfarmPoint {
+func buildM4Nonfarm(m4 []cfs.Point, prod []fred.Observation) []m4NonfarmPoint {
 	m4ByMonth := make(map[string]float64, len(m4))
 	for _, p := range m4 {
 		m4ByMonth[p.Date.Format("2006-01")] = p.Index
@@ -94,12 +94,15 @@ func getM4Nonfarm(ctx context.Context, rangeParam string) (*m4NonfarmResult, err
 		return cached.(*m4NonfarmResult), nil
 	}
 
-	opts := &fred.FetchOptions{Frequency: "q", Units: "lin"}
-	fredClient := fred.New()
+	opts := fredRangeOptions(nil, "q")
+	fredClient, err := fred.New()
+	if err != nil {
+		return nil, err
+	}
 	m4, prod, err := fetchTwo(
 		func() ([]cfs.Point, error) { return fetchM4Index(ctx) },
-		func() ([]fred.DataPoint, error) {
-			data, err := fredClient.FetchSeries(ctx, productivityID, opts)
+		func() ([]fred.Observation, error) {
+			data, err := fetchFredSeries(ctx, fredClient, productivityID, opts...)
 			if err != nil {
 				return nil, fmt.Errorf("failed to fetch %s: %w", productivityID, err)
 			}
