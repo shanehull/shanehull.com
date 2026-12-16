@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.6.5](https://github.com/shanehull/shanehull.com/compare/v1.6.4...v1.6.5) (2026-12-16)
+
+
+### Bug Fixes
+
+* fetch housing tool data from live sources ([#248](https://github.com/shanehull/shanehull.com/issues/248)) ([a8f3e2c](https://github.com/shanehull/shanehull.com/commit/a8f3e2c632b0214b40a4ae4e7f267133fe46e2cd))
+* give every internal client the same context and options ([#249](https://github.com/shanehull/shanehull.com/issues/249)) ([d468186](https://github.com/shanehull/shanehull.com/commit/d468186434e2e0411c58092302b3a2db1a8be584))
+* retry stalled World Bank requests in the spending chart ([#253](https://github.com/shanehull/shanehull.com/issues/253)) ([f41fa74](https://github.com/shanehull/shanehull.com/commit/f41fa740466ddffdc9b4e6aa4975fea9d9675cec))
+* start the rent chart at the rent series start ([#251](https://github.com/shanehull/shanehull.com/issues/251)) ([5065df9](https://github.com/shanehull/shanehull.com/commit/5065df917764616a401beb4abc6ddf6f8351ce7a))
+* use the go-fred client for FRED data ([#252](https://github.com/shanehull/shanehull.com/issues/252)) ([2ecc718](https://github.com/shanehull/shanehull.com/commit/2ecc7189f212db7b4f6d2229b820280d34d9f5c6))
+
 ## [1.6.4](https://github.com/shanehull/shanehull.com/compare/v1.6.3...v1.6.4) (2026-12-15)
 
 
