@@ -58,21 +58,34 @@ func New(opts ...Option) *Client {
 // FetchHousingCredit returns housing credit outstanding, owner-occupier plus
 // investor, in billions of dollars, monthly and oldest first.
 func (c *Client) FetchHousingCredit(ctx context.Context) ([]Point, error) {
-	body, err := c.get(ctx, c.baseURL+housingCredit)
+	owner, err := c.FetchColumn(ctx, housingCredit, "Credit; Owner-occupier housing")
 	if err != nil {
 		return nil, err
 	}
-	owner, err := parseColumn(body, "Credit; Owner-occupier housing")
+	investor, err := c.FetchColumn(ctx, housingCredit, "Credit; Investor housing")
 	if err != nil {
-		return nil, fmt.Errorf("parse RBA owner-occupier housing credit: %w", err)
-	}
-	investor, err := parseColumn(body, "Credit; Investor housing")
-	if err != nil {
-		return nil, fmt.Errorf("parse RBA investor housing credit: %w", err)
+		return nil, err
 	}
 	points := sumSeries(owner, investor)
 	if len(points) == 0 {
 		return nil, fmt.Errorf("no RBA housing credit observations")
+	}
+	return points, nil
+}
+
+// FetchColumn returns one named column from an RBA statistics table path
+// relative to the RBA base URL, oldest first.
+func (c *Client) FetchColumn(ctx context.Context, path, title string) ([]Point, error) {
+	body, err := c.get(ctx, c.baseURL+path)
+	if err != nil {
+		return nil, err
+	}
+	points, err := parseColumn(body, title)
+	if err != nil {
+		return nil, fmt.Errorf("parse RBA %q: %w", title, err)
+	}
+	if len(points) == 0 {
+		return nil, fmt.Errorf("no RBA observations for %q", title)
 	}
 	return points, nil
 }

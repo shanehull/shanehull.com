@@ -1,6 +1,9 @@
 package abs
 
 import (
+	"context"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 	"time"
 )
@@ -82,5 +85,48 @@ func TestFindColumnSA(t *testing.T) {
 	}
 	if got := findColumnSA(rows, "Missing"); got != -1 {
 		t.Fatalf("findColumnSA missing = %d, want -1", got)
+	}
+}
+
+func TestFetchTable(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/rest/data/test" {
+			t.Fatalf("unexpected path: %s", r.URL.Path)
+		}
+		_, _ = w.Write([]byte(`{
+  "data": {
+    "structure": {
+      "dimensions": {
+        "series": [
+          {"id": "AGE", "values": [{"id": "A20"}, {"id": "TOT"}]}
+        ],
+        "observation": [
+          {"id": "TIME_PERIOD", "values": [{"id": "2025-Q1"}, {"id": "2025-Q2"}]}
+        ]
+      }
+    },
+    "dataSets": [{
+      "series": {
+        "0": {"observations": {"0": [10.0], "1": [11.0]}},
+        "1": {"observations": {"0": [100.0], "1": [110.0]}}
+      }
+    }]
+  }
+}`))
+	}))
+	defer server.Close()
+
+	table, err := New(WithAPIURL(server.URL)).FetchTable(context.Background(), "/rest/data/test")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(table.Series) != 2 || len(table.Series[0].Observations) != 2 {
+		t.Fatalf("unexpected table: %+v", table)
+	}
+	if table.Series[0].Dimensions["AGE"] != "A20" || table.Series[1].Dimensions["AGE"] != "TOT" {
+		t.Fatalf("unexpected dimensions: %+v", table.Series)
+	}
+	if got := table.Series[0].Observations[1].Value; got != 11 {
+		t.Fatalf("unexpected value: %v", got)
 	}
 }

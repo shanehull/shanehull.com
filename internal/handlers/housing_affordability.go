@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"bytes"
+	"context"
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
@@ -9,11 +10,12 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
+	"github.com/shanehull/shanehull.com/internal/cache"
 	"github.com/shanehull/shanehull.com/internal/charts"
 	"github.com/shanehull/shanehull.com/internal/data"
+	"github.com/shanehull/shanehull.com/internal/housecycles"
 	"github.com/shanehull/shanehull.com/internal/templates"
 )
 
@@ -52,17 +54,34 @@ type affordabilityYear struct {
 	PTROK          bool
 }
 
-var (
-	affordabilityOnce sync.Once
-	affordabilityRows []affordabilityYear
-	affordabilityErr  error
+const (
+	affordabilityCacheKey = "housing-affordability"
+	affordabilityTTL      = 24 * time.Hour
 )
 
-func loadAffordabilityYears() ([]affordabilityYear, error) {
-	affordabilityOnce.Do(func() {
-		affordabilityRows, affordabilityErr = parseAffordabilityCSV(data.HousingCyclesCSV)
-	})
-	return affordabilityRows, affordabilityErr
+var affordabilityCache = cache.New()
+
+func loadAffordabilityYears(ctx context.Context) ([]affordabilityYear, error) {
+	if cached, found := affordabilityCache.Get(affordabilityCacheKey); found {
+		return cached.([]affordabilityYear), nil
+	}
+
+	fetchCtx, cancel := context.WithTimeout(ctx, 120*time.Second)
+	defer cancel()
+
+	raw := data.HousingCyclesCSV
+	if res, err := housecycles.Fetch(fetchCtx); err != nil {
+		log.Printf("housing affordability: live fetch failed, using embedded snapshot: %v", err)
+	} else {
+		raw = res.Annual
+	}
+
+	rows, err := parseAffordabilityCSV(raw)
+	if err != nil {
+		return nil, err
+	}
+	affordabilityCache.Set(affordabilityCacheKey, rows, affordabilityTTL)
+	return rows, nil
 }
 
 func parseAffordabilityCSV(raw []byte) ([]affordabilityYear, error) {
@@ -212,7 +231,7 @@ func HousingAffordabilityHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	measure, rangeParam := affordabilityControls(r)
-	rows, err := loadAffordabilityYears()
+	rows, err := loadAffordabilityYears(r.Context())
 	if err != nil {
 		log.Print("failed to load housing affordability data:", err)
 		renderError(w, "Unable to load chart data. Please try again later.")
@@ -297,7 +316,7 @@ func HousingAffordabilityDataHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	measure, rangeParam := affordabilityControls(r)
-	rows, err := loadAffordabilityYears()
+	rows, err := loadAffordabilityYears(r.Context())
 	if err != nil {
 		log.Print("failed to load housing affordability data:", err)
 		http.Error(w, "Unable to load chart data. Please try again later.", http.StatusInternalServerError)
@@ -319,7 +338,7 @@ func HousingAffordabilityCSVHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	measure, rangeParam := affordabilityControls(r)
-	rows, err := loadAffordabilityYears()
+	rows, err := loadAffordabilityYears(r.Context())
 	if err != nil {
 		log.Print("failed to load housing affordability data:", err)
 		http.Error(w, "Unable to load chart data. Please try again later.", http.StatusInternalServerError)
