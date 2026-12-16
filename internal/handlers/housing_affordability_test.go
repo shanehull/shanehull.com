@@ -85,18 +85,35 @@ func TestAffordabilitySeriesMeasure(t *testing.T) {
 	}
 
 	rent := affordabilitySeries(rows, "rent", "max")
-	if len(rent) != 2 {
-		t.Fatalf("rent rows = %d, want 2", len(rent))
+	if len(rent) != 1 {
+		t.Fatalf("rent rows = %d, want 1", len(rent))
 	}
 	if rent[0].Value != 20 || !rent[0].Highlight || rent[0].Secondary == nil {
 		t.Fatalf("rent first = %+v", rent[0])
-	}
-	if !rent[1].Gap {
-		t.Fatalf("rent second should be a gap: %+v", rent[1])
 	}
 
 	data := affordabilityDataRows(rows, "rent", "max")
 	if len(data) != 1 {
 		t.Fatalf("rent data rows = %d, want 1", len(data))
+	}
+}
+
+func TestAffordabilitySeriesRentTrimsEdgesKeepsInteriorGap(t *testing.T) {
+	rows := []affordabilityYear{
+		{Year: 1999},
+		{Year: 2000, PTR: 20, PTROK: true},
+		{Year: 2001},
+		{Year: 2002, PTR: 22, PTROK: true},
+		{Year: 2003},
+	}
+	rent := affordabilitySeries(rows, "rent", "max")
+	if len(rent) != 3 {
+		t.Fatalf("rent rows = %d, want 3", len(rent))
+	}
+	if rent[0].Date != "2000-01-01" || rent[2].Date != "2002-01-01" {
+		t.Fatalf("unexpected edge dates: %+v", rent)
+	}
+	if !rent[1].Gap {
+		t.Fatalf("interior gap should remain: %+v", rent[1])
 	}
 }

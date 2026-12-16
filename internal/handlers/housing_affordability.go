@@ -181,8 +181,10 @@ func affordabilitySeries(rows []affordabilityYear, measure, rangeParam string) [
 		point := templates.LineChartData{Date: date.Format("2006-01-02")}
 		if measure == measureRent {
 			if !row.PTROK {
-				point.Gap = true
-				out = append(out, point)
+				if len(out) > 0 {
+					point.Gap = true
+					out = append(out, point)
+				}
 				continue
 			}
 			point.Value = row.PTR
@@ -200,6 +202,9 @@ func affordabilitySeries(rows []affordabilityYear, measure, rangeParam string) [
 			point.Highlight = row.PTIStress
 		}
 		out = append(out, point)
+	}
+	for len(out) > 0 && out[len(out)-1].Gap {
+		out = out[:len(out)-1]
 	}
 	return out
 }
