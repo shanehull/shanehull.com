@@ -12,8 +12,14 @@ import _ "embed"
 var GoldPriceCSV []byte
 
 // HousingCyclesCSV is the annual Australian housing series built by
-// cmd/house-cycles and published under content/blog/data/housing-cycles. The
-// affordability tool embeds the same rows the download serves.
+// cmd/house-cycles and published under content/blog/data/housing-cycles. It is
+// the affordability tool's fallback when the live sources cannot be fetched.
 //
 //go:embed housing_cycles.csv
 var HousingCyclesCSV []byte
+
+// JSTAustraliaCSV is the Jordà-Schularick-Taylor Australian history that the
+// live housing series is spliced onto after 2020.
+//
+//go:embed jst_australia.csv
+var JSTAustraliaCSV []byte

@@ -1,10 +1,10 @@
-package main
+package housecycles
 
 import (
+	"bytes"
 	"encoding/csv"
 	"fmt"
 	"math"
-	"os"
 	"strconv"
 )
 
@@ -136,18 +136,12 @@ func windowRobustness(x []float64, years []int, cycles []cycleRow, spliceFirst, 
 	return out
 }
 
-func writePhases(path string, phases []phase) error {
-	f, err := os.Create(path)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = f.Close() }()
-
-	w := csv.NewWriter(f)
-	defer w.Flush()
+func phasesCSV(phases []phase) ([]byte, error) {
+	var buf bytes.Buffer
+	w := csv.NewWriter(&buf)
 
 	if err := w.Write([]string{"phase", "start_year", "end_year", "years", "change_pct", "contains_stress", "spans_splice"}); err != nil {
-		return err
+		return nil, err
 	}
 	for _, p := range phases {
 		rec := []string{
@@ -160,21 +154,19 @@ func writePhases(path string, phases []phase) error {
 			flagStr(p.SpansSplice),
 		}
 		if err := w.Write(rec); err != nil {
-			return err
+			return nil, err
 		}
 	}
-	return w.Error()
+	w.Flush()
+	if err := w.Error(); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
 }
 
-func writeCycles(path string, cycles []cycleRow) error {
-	f, err := os.Create(path)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = f.Close() }()
-
-	w := csv.NewWriter(f)
-	defer w.Flush()
+func cyclesCSV(cycles []cycleRow) ([]byte, error) {
+	var buf bytes.Buffer
+	w := csv.NewWriter(&buf)
 
 	header := []string{
 		"peak", "trough", "next_peak", "years", "contraction_years", "expansion_years",
@@ -182,7 +174,7 @@ func writeCycles(path string, cycles []cycleRow) error {
 		"contains_stress", "spans_splice", "reliable",
 	}
 	if err := w.Write(header); err != nil {
-		return err
+		return nil, err
 	}
 	round := func(v float64) string {
 		if math.IsNaN(v) {
@@ -206,24 +198,22 @@ func writeCycles(path string, cycles []cycleRow) error {
 			flagStr(c.Reliable),
 		}
 		if err := w.Write(rec); err != nil {
-			return err
+			return nil, err
 		}
 	}
-	return w.Error()
+	w.Flush()
+	if err := w.Error(); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
 }
 
-func writeRobustness(path string, rows []robustRow) error {
-	f, err := os.Create(path)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = f.Close() }()
-
-	w := csv.NewWriter(f)
-	defer w.Flush()
+func robustnessCSV(rows []robustRow) ([]byte, error) {
+	var buf bytes.Buffer
+	w := csv.NewWriter(&buf)
 
 	if err := w.Write([]string{"window_years", "stress_years", "episodes", "mean_episode_years", "stress_cycles"}); err != nil {
-		return err
+		return nil, err
 	}
 	for _, r := range rows {
 		rec := []string{
@@ -234,10 +224,14 @@ func writeRobustness(path string, rows []robustRow) error {
 			strconv.Itoa(r.StressCycles),
 		}
 		if err := w.Write(rec); err != nil {
-			return err
+			return nil, err
 		}
 	}
-	return w.Error()
+	w.Flush()
+	if err := w.Error(); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
 }
 
 func flagStr(b bool) string {
