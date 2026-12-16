@@ -11,9 +11,9 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/shanehull/go-fred"
 	"github.com/shanehull/shanehull.com/internal/cache"
 	"github.com/shanehull/shanehull.com/internal/charts"
-	"github.com/shanehull/shanehull.com/internal/fred"
 	"github.com/shanehull/shanehull.com/internal/templates"
 )
 
@@ -35,18 +35,15 @@ func getOrFetchChartData(ctx context.Context, rangeParam string, showQuartiles b
 	}
 
 	// Fetch data
-	opts := &fred.FetchOptions{
-		ObservationStart: charts.CalculateRangeStart(rangeParam),
-		Frequency:        "q",
-		Units:            "lin",
-	}
-	equityOpts := *opts
-	networthOpts := *opts
+	opts := fredRangeOptions(charts.CalculateRangeStart(rangeParam), "q")
 
-	fredClient := fred.New()
+	fredClient, err := fred.New()
+	if err != nil {
+		return nil, err
+	}
 	equityData, networthData, err := fetchTwo(
-		func() ([]fred.DataPoint, error) { return fredClient.FetchSeries(ctx, equityID, &equityOpts) },
-		func() ([]fred.DataPoint, error) { return fredClient.FetchSeries(ctx, networthID, &networthOpts) },
+		func() ([]fred.Observation, error) { return fetchFredSeries(ctx, fredClient, equityID, opts...) },
+		func() ([]fred.Observation, error) { return fetchFredSeries(ctx, fredClient, networthID, opts...) },
 	)
 	if err != nil {
 		return nil, err
@@ -264,7 +261,7 @@ func MSIndexHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func mergeAndCalculate(equity, networth []fred.DataPoint) []FinancialData {
+func mergeAndCalculate(equity, networth []fred.Observation) []FinancialData {
 	networthMap := make(map[string]float64)
 	for _, nw := range networth {
 		networthMap[nw.Date.Format("2006-01-02")] = nw.Value

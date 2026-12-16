@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/shanehull/go-fred"
 	"github.com/shanehull/shanehull.com/internal/cfs"
-	"github.com/shanehull/shanehull.com/internal/fred"
 	"github.com/shanehull/shanehull.com/internal/templates"
 )
 
@@ -20,7 +20,7 @@ func TestBuildM4Nonfarm(t *testing.T) {
 		{Date: time.Date(1967, 4, 1, 0, 0, 0, 0, time.UTC), Index: 100},
 		{Date: time.Date(1968, 4, 1, 0, 0, 0, 0, time.UTC), Index: 110},
 	}
-	prod := []fred.DataPoint{
+	prod := []fred.Observation{
 		{Date: time.Date(1967, 1, 1, 0, 0, 0, 0, time.UTC), Value: 75}, // 1967 Q1
 		{Date: time.Date(1967, 4, 1, 0, 0, 0, 0, time.UTC), Value: 80}, // 1967 Q2
 		{Date: time.Date(1968, 1, 1, 0, 0, 0, 0, time.UTC), Value: 86}, // 1968 Q1

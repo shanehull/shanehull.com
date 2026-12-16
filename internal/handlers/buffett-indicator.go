@@ -10,9 +10,9 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/shanehull/go-fred"
 	"github.com/shanehull/shanehull.com/internal/cache"
 	"github.com/shanehull/shanehull.com/internal/charts"
-	"github.com/shanehull/shanehull.com/internal/fred"
 	"github.com/shanehull/shanehull.com/internal/templates"
 )
 
@@ -44,14 +44,13 @@ func getOrFetchBuffetData(ctx context.Context, rangeParam string, showAverage, i
 	// Fetch the series concurrently; FRED latency dominates the cold load, so
 	// parallel round trips keep it to one round trip's wait.
 	series := []string{marketCapID, gdpID, federalDebtID}
-	fredClient := fred.New()
-	results, errs := fetchAll(len(series), func(i int) ([]fred.DataPoint, error) {
-		opts := &fred.FetchOptions{
-			ObservationStart: charts.CalculateRangeStart(rangeParam),
-			Frequency:        "q",
-			Units:            "lin",
-		}
-		data, err := fredClient.FetchSeries(ctx, series[i], opts)
+	fredClient, err := fred.New()
+	if err != nil {
+		return nil, err
+	}
+	opts := fredRangeOptions(charts.CalculateRangeStart(rangeParam), "q")
+	results, errs := fetchAll(len(series), func(i int) ([]fred.Observation, error) {
+		data, err := fetchFredSeries(ctx, fredClient, series[i], opts...)
 		if err != nil {
 			return nil, fmt.Errorf("failed to fetch %s: %w", series[i], err)
 		}
@@ -109,7 +108,7 @@ func getOrFetchBuffetData(ctx context.Context, rangeParam string, showAverage, i
 }
 
 func mergeAndCalculateBuffet(
-	marketCap, gdp, debt []fred.DataPoint,
+	marketCap, gdp, debt []fred.Observation,
 	includeDebt bool,
 ) []BuffetData {
 	gdpMap := make(map[string]float64)

@@ -1,10 +1,43 @@
 package handlers
 
 import (
+	"context"
+	"fmt"
 	"net/http"
 	"sort"
 	"sync"
+	"time"
+
+	"github.com/shanehull/go-fred"
 )
+
+func fredRangeOptions(start *time.Time, frequency string) []fred.ObservationOption {
+	opts := []fred.ObservationOption{
+		fred.WithFrequency(frequency),
+		fred.WithUnits("lin"),
+	}
+	if start != nil {
+		opts = append(opts, fred.WithObservationStart(*start))
+	}
+	return opts
+}
+
+func fetchFredSeries(ctx context.Context, client *fred.Client, seriesID string, opts ...fred.ObservationOption) ([]fred.Observation, error) {
+	observations, err := client.GetSeriesObservations(ctx, seriesID, opts...)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]fred.Observation, 0, len(observations))
+	for _, o := range observations {
+		if !o.IsNA {
+			out = append(out, o)
+		}
+	}
+	if len(out) == 0 {
+		return nil, fmt.Errorf("no data available for FRED series %s", seriesID)
+	}
+	return out, nil
+}
 
 // fetchTwo runs two fetches of different result types concurrently and
 // returns the first error, if any.

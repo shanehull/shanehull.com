@@ -7,15 +7,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/shanehull/shanehull.com/internal/fred"
+	"github.com/shanehull/go-fred"
 	"github.com/shanehull/shanehull.com/internal/templates"
 )
 
 func TestMergeAndCalculateBuffetSubtractsDebt(t *testing.T) {
 	quarter := time.Date(2020, time.January, 1, 0, 0, 0, 0, time.UTC)
-	marketCap := []fred.DataPoint{{Date: quarter, Value: 1_000_000}}
-	gdp := []fred.DataPoint{{Date: quarter, Value: 20_000}}
-	debt := []fred.DataPoint{{Date: quarter, Value: 500_000}}
+	marketCap := []fred.Observation{{Date: quarter, Value: 1_000_000}}
+	gdp := []fred.Observation{{Date: quarter, Value: 20_000}}
+	debt := []fred.Observation{{Date: quarter, Value: 500_000}}
 
 	withDebt := mergeAndCalculateBuffet(marketCap, gdp, debt, true)
 	if len(withDebt) != 1 {
@@ -34,15 +34,15 @@ func TestMergeAndCalculateBuffetSubtractsDebt(t *testing.T) {
 func TestMergeAndCalculateBuffetSkipsQuartersWithoutDebt(t *testing.T) {
 	covered := time.Date(2020, time.January, 1, 0, 0, 0, 0, time.UTC)
 	uncovered := time.Date(1960, time.January, 1, 0, 0, 0, 0, time.UTC)
-	marketCap := []fred.DataPoint{
+	marketCap := []fred.Observation{
 		{Date: uncovered, Value: 1_000_000},
 		{Date: covered, Value: 1_000_000},
 	}
-	gdp := []fred.DataPoint{
+	gdp := []fred.Observation{
 		{Date: uncovered, Value: 20_000},
 		{Date: covered, Value: 20_000},
 	}
-	debt := []fred.DataPoint{{Date: covered, Value: 500_000}}
+	debt := []fred.Observation{{Date: covered, Value: 500_000}}
 
 	// Both modes share the debt coverage window so the x-axis does not move
 	// when the debt switch is toggled.

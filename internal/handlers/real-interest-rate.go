@@ -10,9 +10,9 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/shanehull/go-fred"
 	"github.com/shanehull/shanehull.com/internal/cache"
 	"github.com/shanehull/shanehull.com/internal/charts"
-	"github.com/shanehull/shanehull.com/internal/fred"
 	"github.com/shanehull/shanehull.com/internal/templates"
 )
 
@@ -39,28 +39,23 @@ func getOrFetchRealRateData(ctx context.Context, rangeParam string, showAverage 
 		cpiStart = &earlier
 	}
 
-	opts := &fred.FetchOptions{
-		ObservationStart: rangeStart,
-		Frequency:        "m",
-		Units:            "lin",
-	}
-	cpiOpts := &fred.FetchOptions{
-		ObservationStart: cpiStart,
-		Frequency:        "m",
-		Units:            "lin",
-	}
+	opts := fredRangeOptions(rangeStart, "m")
+	cpiOpts := fredRangeOptions(cpiStart, "m")
 
-	fredClient := fred.New()
+	fredClient, err := fred.New()
+	if err != nil {
+		return nil, err
+	}
 	tbillData, cpiData, err := fetchTwo(
-		func() ([]fred.DataPoint, error) {
-			data, err := fredClient.FetchSeries(ctx, tbillID, opts)
+		func() ([]fred.Observation, error) {
+			data, err := fetchFredSeries(ctx, fredClient, tbillID, opts...)
 			if err != nil {
 				return nil, fmt.Errorf("failed to fetch %s: %w", tbillID, err)
 			}
 			return data, nil
 		},
-		func() ([]fred.DataPoint, error) {
-			data, err := fredClient.FetchSeries(ctx, cpiID, cpiOpts)
+		func() ([]fred.Observation, error) {
+			data, err := fetchFredSeries(ctx, fredClient, cpiID, cpiOpts...)
 			if err != nil {
 				return nil, fmt.Errorf("failed to fetch %s: %w", cpiID, err)
 			}
