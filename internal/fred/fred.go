@@ -1,6 +1,7 @@
 package fred
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -12,7 +13,46 @@ import (
 	"time"
 )
 
-const baseURL = "https://api.stlouisfed.org/fred/series/observations"
+const defaultBaseURL = "https://api.stlouisfed.org/fred/series/observations"
+
+// Client fetches FRED series. The client is stateless; callers apply their own
+// caching.
+type Client struct {
+	baseURL    string
+	apiKey     string
+	httpClient *http.Client
+}
+
+// Option configures a Client.
+type Option func(*Client)
+
+// WithBaseURL overrides the API endpoint. Used by tests.
+func WithBaseURL(rawURL string) Option {
+	return func(c *Client) { c.baseURL = rawURL }
+}
+
+// WithHTTPClient overrides the HTTP client, including its timeout.
+func WithHTTPClient(client *http.Client) Option {
+	return func(c *Client) { c.httpClient = client }
+}
+
+// WithAPIKey sets the FRED API key. It defaults to FRED_API_KEY.
+func WithAPIKey(key string) Option {
+	return func(c *Client) { c.apiKey = key }
+}
+
+// New returns a Client with sensible defaults.
+func New(opts ...Option) *Client {
+	c := &Client{
+		baseURL:    defaultBaseURL,
+		apiKey:     os.Getenv("FRED_API_KEY"),
+		httpClient: &http.Client{Timeout: 60 * time.Second},
+	}
+	for _, opt := range opts {
+		opt(c)
+	}
+	return c
+}
 
 // Observation represents a single data point from FRED
 type Observation struct {
@@ -85,9 +125,8 @@ func (opts *FetchOptions) applyDefaults() {
 
 // FetchSeries retrieves observations for a given FRED series ID.
 // The opts parameter can be nil to use sensible defaults.
-func FetchSeries(seriesID string, opts *FetchOptions) ([]DataPoint, error) {
-	apiKey := os.Getenv("FRED_API_KEY")
-	if apiKey == "" {
+func (c *Client) FetchSeries(ctx context.Context, seriesID string, opts *FetchOptions) ([]DataPoint, error) {
+	if c.apiKey == "" {
 		return nil, fmt.Errorf("FRED_API_KEY environment variable not set")
 	}
 
@@ -99,7 +138,7 @@ func FetchSeries(seriesID string, opts *FetchOptions) ([]DataPoint, error) {
 	// Build query parameters
 	query := url.Values{}
 	query.Set("series_id", seriesID)
-	query.Set("api_key", apiKey)
+	query.Set("api_key", c.apiKey)
 	query.Set("file_type", "json")
 	if opts.ObservationStart != nil {
 		query.Set("observation_start", opts.ObservationStart.Format("2006-01-02"))
@@ -116,9 +155,13 @@ func FetchSeries(seriesID string, opts *FetchOptions) ([]DataPoint, error) {
 		query.Set("offset", strconv.Itoa(opts.Offset))
 	}
 
-	requestURL := baseURL + "?" + query.Encode()
+	requestURL := c.baseURL + "?" + query.Encode()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, requestURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("build FRED request: %w", err)
+	}
 
-	resp, err := http.Get(requestURL)
+	resp, err := c.httpClient.Do(req)
 	if err != nil {
 		// Provide better error messages for common network issues
 		if _, ok := err.(net.Error); ok {

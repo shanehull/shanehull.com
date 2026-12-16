@@ -5,6 +5,7 @@
 package wb
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -46,7 +47,7 @@ func WithHTTPClient(client *http.Client) Option {
 func New(opts ...Option) *Client {
 	c := &Client{
 		baseURL:    defaultBaseURL,
-		httpClient: &http.Client{Timeout: 30 * time.Second},
+		httpClient: &http.Client{Timeout: 60 * time.Second},
 	}
 	for _, opt := range opts {
 		opt(c)
@@ -56,11 +57,15 @@ func New(opts ...Option) *Client {
 
 // FetchIndicator returns an indicator's annual values for a country, oldest
 // first. Years with missing values are omitted.
-func (c *Client) FetchIndicator(country, indicator string) ([]Point, error) {
+func (c *Client) FetchIndicator(ctx context.Context, country, indicator string) ([]Point, error) {
 	endpoint := fmt.Sprintf("%s/country/%s/indicator/%s?format=json&per_page=1000&date=1960:2026",
 		c.baseURL, url.PathEscape(country), url.PathEscape(indicator))
 
-	resp, err := c.httpClient.Get(endpoint)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
+	if err != nil {
+		return nil, fmt.Errorf("build World Bank request: %w", err)
+	}
+	resp, err := c.httpClient.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("fetch World Bank %s.%s: %w", country, indicator, err)
 	}

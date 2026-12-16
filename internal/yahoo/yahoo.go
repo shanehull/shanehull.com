@@ -5,6 +5,7 @@
 package yahoo
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -46,7 +47,7 @@ func WithHTTPClient(client *http.Client) Option {
 func New(opts ...Option) *Client {
 	c := &Client{
 		baseURL:    defaultBaseURL,
-		httpClient: &http.Client{Timeout: 30 * time.Second},
+		httpClient: &http.Client{Timeout: 60 * time.Second},
 		userAgent:  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
 	}
 	for _, opt := range opts {
@@ -57,17 +58,17 @@ func New(opts ...Option) *Client {
 
 // FetchMonthly returns a symbol's monthly settlement prices from the earliest
 // available month to today, oldest first. Months with a null price are omitted.
-func (c *Client) FetchMonthly(symbol string) ([]PricePoint, error) {
-	return c.fetch(symbol, "1mo", "max")
+func (c *Client) FetchMonthly(ctx context.Context, symbol string) ([]PricePoint, error) {
+	return c.fetch(ctx, symbol, "1mo", "max")
 }
 
-func (c *Client) fetch(symbol, interval, rng string) ([]PricePoint, error) {
+func (c *Client) fetch(ctx context.Context, symbol, interval, rng string) ([]PricePoint, error) {
 	endpoint := strings.TrimRight(c.baseURL, "/") + "/" + url.PathEscape(symbol)
 	query := url.Values{}
 	query.Set("range", rng)
 	query.Set("interval", interval)
 
-	req, err := http.NewRequest(http.MethodGet, endpoint+"?"+query.Encode(), nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint+"?"+query.Encode(), nil)
 	if err != nil {
 		return nil, fmt.Errorf("build request: %w", err)
 	}

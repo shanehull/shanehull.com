@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"bytes"
+	"context"
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
@@ -32,7 +33,7 @@ type BuffetData struct {
 	Ratio     float64
 }
 
-func getOrFetchBuffetData(rangeParam string, showAverage, includeDebt bool) ([]templates.LineChartData, error) {
+func getOrFetchBuffetData(ctx context.Context, rangeParam string, showAverage, includeDebt bool) ([]templates.LineChartData, error) {
 	cacheKey := fmt.Sprintf("buffet-indicator:%s:%v:%v", rangeParam, showAverage, includeDebt)
 
 	// Check cache
@@ -43,13 +44,14 @@ func getOrFetchBuffetData(rangeParam string, showAverage, includeDebt bool) ([]t
 	// Fetch the series concurrently; FRED latency dominates the cold load, so
 	// parallel round trips keep it to one round trip's wait.
 	series := []string{marketCapID, gdpID, federalDebtID}
+	fredClient := fred.New()
 	results, errs := fetchAll(len(series), func(i int) ([]fred.DataPoint, error) {
 		opts := &fred.FetchOptions{
 			ObservationStart: charts.CalculateRangeStart(rangeParam),
 			Frequency:        "q",
 			Units:            "lin",
 		}
-		data, err := fred.FetchSeries(series[i], opts)
+		data, err := fredClient.FetchSeries(ctx, series[i], opts)
 		if err != nil {
 			return nil, fmt.Errorf("failed to fetch %s: %w", series[i], err)
 		}
@@ -164,7 +166,7 @@ func BuffettIndicatorHandler(w http.ResponseWriter, r *http.Request) {
 	showAverage := r.URL.Query().Get("average") == "on"
 	showDebt := r.URL.Query().Get("debt") == "on"
 
-	chartData, err := getOrFetchBuffetData(rangeParam, showAverage, showDebt)
+	chartData, err := getOrFetchBuffetData(r.Context(), rangeParam, showAverage, showDebt)
 	if err != nil {
 		log.Print("failed to get chart data:", err)
 		renderError(w, "Unable to load chart data. Please try again later.")
@@ -254,7 +256,7 @@ func BuffettIndicatorCSVHandler(w http.ResponseWriter, r *http.Request) {
 	showAverage := r.URL.Query().Get("average") == "on"
 	showDebt := r.URL.Query().Get("debt") == "on"
 
-	chartData, err := getOrFetchBuffetData(rangeParam, showAverage, showDebt)
+	chartData, err := getOrFetchBuffetData(r.Context(), rangeParam, showAverage, showDebt)
 	if err != nil {
 		log.Print("failed to get chart data:", err)
 		http.Error(w, "Unable to load chart data. Please try again later.", http.StatusInternalServerError)
@@ -306,7 +308,7 @@ func BuffettIndicatorDataHandler(w http.ResponseWriter, r *http.Request) {
 	showAverage := r.URL.Query().Get("average") == "on"
 	showDebt := r.URL.Query().Get("debt") == "on"
 
-	chartData, err := getOrFetchBuffetData(rangeParam, showAverage, showDebt)
+	chartData, err := getOrFetchBuffetData(r.Context(), rangeParam, showAverage, showDebt)
 	if err != nil {
 		log.Print("failed to get chart data:", err)
 		http.Error(w, "Unable to load chart data. Please try again later.", http.StatusInternalServerError)

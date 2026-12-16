@@ -1,6 +1,7 @@
 package yahoo
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -46,7 +47,7 @@ func TestFetchMonthlyOrderAndSkipNulls(t *testing.T) {
 	}))
 	defer srv.Close()
 
-	points, err := New(WithBaseURL(srv.URL)).FetchMonthly("GC=F")
+	points, err := New(WithBaseURL(srv.URL)).FetchMonthly(context.Background(), "GC=F")
 	if err != nil {
 		t.Fatalf("FetchMonthly: %v", err)
 	}
@@ -72,7 +73,7 @@ func TestFetchMonthlyAPISetsErrorField(t *testing.T) {
 	client := newTestServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprint(w, `{"chart":{"result":[],"error":{"code":"Not Found"}}}`)
 	}))
-	if _, err := client.FetchMonthly("GC=F"); err == nil || !strings.Contains(err.Error(), "Not Found") {
+	if _, err := client.FetchMonthly(context.Background(), "GC=F"); err == nil || !strings.Contains(err.Error(), "Not Found") {
 		t.Errorf("expected API error mentioning Not Found, got %v", err)
 	}
 }
@@ -81,7 +82,7 @@ func TestFetchMonthlyBadStatus(t *testing.T) {
 	client := newTestServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "rate limited", http.StatusTooManyRequests)
 	}))
-	if _, err := client.FetchMonthly("GC=F"); err == nil || !strings.Contains(err.Error(), "429") {
+	if _, err := client.FetchMonthly(context.Background(), "GC=F"); err == nil || !strings.Contains(err.Error(), "429") {
 		t.Errorf("expected 429 error, got %v", err)
 	}
 }
@@ -90,7 +91,7 @@ func TestFetchMonthlyEmptyResult(t *testing.T) {
 	client := newTestServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprint(w, `{"chart":{"result":[],"error":null}}`)
 	}))
-	if _, err := client.FetchMonthly("GC=F"); err == nil {
+	if _, err := client.FetchMonthly(context.Background(), "GC=F"); err == nil {
 		t.Error("expected error for empty result")
 	}
 }
@@ -99,7 +100,7 @@ func TestFetchMonthlyNoQuoteData(t *testing.T) {
 	client := newTestServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprint(w, `{"chart":{"result":[{"timestamp":[1],"indicators":{"quote":[]}}],"error":null}}`)
 	}))
-	if _, err := client.FetchMonthly("GC=F"); err == nil {
+	if _, err := client.FetchMonthly(context.Background(), "GC=F"); err == nil {
 		t.Error("expected error for missing quote data")
 	}
 }
@@ -108,7 +109,7 @@ func TestFetchMonthlyNoPrices(t *testing.T) {
 	client := newTestServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprint(w, `{"chart":{"result":[{"timestamp":[1],"indicators":{"quote":[{"close":[null]}]}}],"error":null}}`)
 	}))
-	if _, err := client.FetchMonthly("GC=F"); err == nil {
+	if _, err := client.FetchMonthly(context.Background(), "GC=F"); err == nil {
 		t.Error("expected error when every price is null")
 	}
 }
@@ -117,7 +118,7 @@ func TestFetchMonthlyMalformedBody(t *testing.T) {
 	client := newTestServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = fmt.Fprint(w, `not json at all`)
 	}))
-	if _, err := client.FetchMonthly("GC=F"); err == nil {
+	if _, err := client.FetchMonthly(context.Background(), "GC=F"); err == nil {
 		t.Error("expected parse error")
 	}
 }
@@ -128,7 +129,7 @@ func TestFetchMonthlyNetworkError(t *testing.T) {
 	srv.Close()
 
 	client := New(WithBaseURL(url))
-	if _, err := client.FetchMonthly("GC=F"); err == nil {
+	if _, err := client.FetchMonthly(context.Background(), "GC=F"); err == nil {
 		t.Error("expected network error")
 	}
 }
@@ -139,7 +140,7 @@ func TestFetchMonthlyEscapesSymbol(t *testing.T) {
 		gotPath = r.URL.Path
 		_, _ = fmt.Fprint(w, `{"chart":{"result":[{"timestamp":[1],"indicators":{"quote":[{"close":[50]}]}}],"error":null}}`)
 	}))
-	if _, err := client.FetchMonthly("GC=F"); err != nil {
+	if _, err := client.FetchMonthly(context.Background(), "GC=F"); err != nil {
 		t.Fatalf("FetchMonthly: %v", err)
 	}
 
@@ -160,7 +161,7 @@ func TestWithHTTPClientApplies(t *testing.T) {
 	if client.httpClient != custom {
 		t.Error("WithHTTPClient did not apply")
 	}
-	if _, err := client.FetchMonthly("GC=F"); err != nil {
+	if _, err := client.FetchMonthly(context.Background(), "GC=F"); err != nil {
 		t.Fatalf("FetchMonthly with custom client: %v", err)
 	}
 }

@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"bytes"
+	"context"
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
@@ -58,7 +59,7 @@ func spendCodes() []string {
 // getSpendingMatrix fetches general government expense as a percentage of GDP
 // for every configured country. Returns the sorted annual labels and
 // per-country value arrays aligned to those labels (nil for missing years).
-func getSpendingMatrix(rangeParam string) ([]string, map[string][]*float64, error) {
+func getSpendingMatrix(ctx context.Context, rangeParam string) ([]string, map[string][]*float64, error) {
 	cacheKey := "spending-gdp:" + rangeParam
 	if cached, found := spendingCache.Get(cacheKey); found {
 		entry := cached.(*spendCacheEntry)
@@ -72,7 +73,7 @@ func getSpendingMatrix(rangeParam string) ([]string, map[string][]*float64, erro
 	// load, so parallel round trips shrink it to roughly one call.
 	seriesByCode, fetchErrs := fetchAll(len(spendCountries), func(i int) ([]wb.Point, error) {
 		def := spendCountries[i]
-		return client.FetchIndicator(def.WBISO, spendIndicator)
+		return client.FetchIndicator(ctx, def.WBISO, spendIndicator)
 	})
 
 	countrySeries := make(map[string]map[string]float64, len(spendCountries))
@@ -170,7 +171,7 @@ func SpendingGDPHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rangeParam := requestSpendRange(r)
-	labels, values, err := getSpendingMatrix(rangeParam)
+	labels, values, err := getSpendingMatrix(r.Context(), rangeParam)
 	if err != nil {
 		log.Print("failed to get spending-gdp data:", err)
 		renderError(w, "Unable to load chart data. Please try again later.")
@@ -236,7 +237,7 @@ func SpendingGDPDataHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rangeParam := requestSpendRange(r)
-	labels, values, err := getSpendingMatrix(rangeParam)
+	labels, values, err := getSpendingMatrix(r.Context(), rangeParam)
 	if err != nil {
 		log.Print("failed to get spending-gdp data:", err)
 		http.Error(w, "Unable to load chart data. Please try again later.", http.StatusInternalServerError)
@@ -270,7 +271,7 @@ func SpendingGDPCSVHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	rangeParam := requestSpendRange(r)
-	labels, values, err := getSpendingMatrix(rangeParam)
+	labels, values, err := getSpendingMatrix(r.Context(), rangeParam)
 	if err != nil {
 		log.Print("failed to get spending-gdp data:", err)
 		http.Error(w, "Unable to load chart data. Please try again later.", http.StatusInternalServerError)
